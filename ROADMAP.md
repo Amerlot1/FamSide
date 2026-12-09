@@ -1,0 +1,60 @@
+# FamSide Roadmap
+
+This is an initial plan, not a guarantee that every feature will ship.
+
+## Phase 0 — Foundations
+- [x] Establish project name and repository
+- [x] Document mission, independence, privacy, and scope
+- [ ] Choose an OSI-approved open-source license
+- [ ] Establish contribution expectations and decision log
+- [ ] Create synthetic example data and a data dictionary
+- [ ] Define a threat model and sensitive-data handling requirements
+
+## Phase 1 — Minimum useful workspace
+- [ ] Responsive application shell and accessible navigation
+- [ ] Case workspace and case details
+- [ ] People, roles, and family relationships
+- [ ] Source/document inventory with stable IDs and metadata
+- [ ] Chronological timeline with source links
+- [ ] Clear source-type, provenance, and review labels
+- [ ] Export and backup/restore design
+- [ ] Synthetic-data tests
+
+## Phase 2 — Case organization
+- [ ] Case plan, services, referrals, and effort tracking
+- [ ] Placement, family time, contacts, and visit records
+- [ ] Education and health coordination
+- [ ] Court hearings, deadlines, and reminders
+- [ ] Public-records requests and response tracking
+- [ ] Oversight correspondence tracker
+- [ ] Discrepancy register and unanswered questions
+- [ ] Reports that preserve source links and uncertainty labels
+
+## Phase 3 — Washington reference library
+- [ ] Catalog public statutes, regulations, policies, and forms
+- [ ] Record issuing authority, source link, relevant dates, and last-checked date
+- [ ] Distinguish binding law from agency guidance and general information
+- [ ] Establish a process for reviewing source changes
+- [ ] Keep jurisdiction-specific rules separate from core case records
+
+## Phase 4 — Security and reliability
+- [ ] Privacy and threat-model review
+- [ ] Authentication, authorization, and workspace-isolation review for hosted use
+- [ ] Review encryption, retention, deletion, and backups
+- [ ] Automated tests and dependency/security checks
+- [ ] Audit exports, logs, analytics, and error reports for sensitive-data leakage
+- [ ] Document limitations and safe-use guidance
+
+## Phase 5 — Community
+- [ ] Publish contributor documentation and public design discussions
+- [ ] Invite feedback from families, advocates, accessibility specialists, and engineers
+- [ ] Track issues transparently without exposing case details
+- [ ] Consider other states only after Washington workflows are documented and tested
+
+## Non-goals
+- Connecting to or modifying DCYF's internal FamLink or ProFam systems
+- Copying proprietary agency software or non-public internal materials
+- Automatically deciding whether someone is truthful or an agency action is lawful
+- Treating absent records as proof an event did not happen
+- Replacing legal counsel, official records, or government case-management systems
+- Publishing real child-welfare case information in demos, tests, issues, or screenshots
