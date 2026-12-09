@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   Activity, Archive, BookOpen, CalendarDays, CheckCircle2, ChevronDown,
-  CircleHelp, ClipboardList, Clock3, FileText, FolderOpen, HeartHandshake,
+  CircleHelp, ClipboardList, FileText, FolderOpen, HeartHandshake,
   LayoutDashboard, LockKeyhole, Menu, Plus, Search, Settings2, ShieldCheck,
-  Users, X, Upload, Filter, ArrowUpRight, AlertCircle, CircleDot
+  Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot
 } from "lucide-react";
 
 type Section = "Overview" | "Timeline" | "Documents" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
@@ -194,7 +194,7 @@ function AddEventModal({ onClose, onSave }: { onClose: () => void; onSave: (item
   const [status, setStatus] = useState<RecordStatus>("Family-reported");
   const [source, setSource] = useState("");
   const [detail, setDetail] = useState("");
-  function submit(e: React.FormEvent) { e.preventDefault(); if (!title.trim() || !source.trim()) return; onSave({ title: title.trim(), date, category, status, source: source.trim(), detail: detail.trim() }); }
+  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || !source.trim()) return; onSave({ title: title.trim(), date, category, status, source: source.trim(), detail: detail.trim() }); }
   return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Source reference<input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic email" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
 }
 
