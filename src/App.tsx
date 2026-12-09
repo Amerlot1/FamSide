@@ -1,0 +1,210 @@
+import { useMemo, useState } from "react";
+import {
+  Activity, Archive, BookOpen, CalendarDays, CheckCircle2, ChevronDown,
+  CircleHelp, ClipboardList, Clock3, FileText, FolderOpen, HeartHandshake,
+  LayoutDashboard, LockKeyhole, Menu, Plus, Search, Settings2, ShieldCheck,
+  Users, X, Upload, Filter, ArrowUpRight, AlertCircle, CircleDot
+} from "lucide-react";
+
+type Section = "Overview" | "Timeline" | "Documents" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
+type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
+type TimelineItem = { id: number; date: string; title: string; detail: string; category: string; status: RecordStatus; source: string };
+type DocumentItem = { id: number; title: string; type: string; date: string; status: string };
+
+const initialTimeline: TimelineItem[] = [
+  { id: 1, date: "2026-04-06", title: "Screening decision recorded", detail: "Example entry: a screening decision is referenced in a source record. Review the original document before drawing conclusions.", category: "Agency record", status: "Source states", source: "DEMO-001 · Synthetic screening letter" },
+  { id: 2, date: "2026-03-20", title: "Hearing date noted", detail: "Example entry: a hearing date appears in a hypothetical case chronology. Notice and attendance are not inferred from this entry.", category: "Court", status: "Unknown", source: "DEMO-002 · Synthetic hearing notice" },
+  { id: 3, date: "2026-03-17", title: "Placement change reported", detail: "Example entry: one account reports a placement change. Confirm the date, authority, and available documentation independently.", category: "Placement", status: "Family-reported", source: "DEMO-003 · Synthetic family note" },
+  { id: 4, date: "2026-03-12", title: "Safety concern documented", detail: "Example entry: a safety-related concern was noted in a fictional case. The entry does not establish the cause or resolution.", category: "Safety", status: "Disputed", source: "DEMO-004 · Synthetic contact note" },
+];
+
+const initialDocuments: DocumentItem[] = [
+  { id: 1, title: "Synthetic screening decision", type: "Agency record", date: "Apr 6, 2026", status: "Needs review" },
+  { id: 2, title: "Synthetic hearing notice", type: "Court record", date: "Mar 20, 2026", status: "Unverified" },
+  { id: 3, title: "Synthetic family chronology note", type: "Family record", date: "Mar 17, 2026", status: "Reviewed" },
+];
+
+const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
+  { label: "Overview", icon: LayoutDashboard, group: "WORKSPACE" },
+  { label: "Timeline", icon: Activity, group: "WORKSPACE" },
+  { label: "Documents", icon: FolderOpen, group: "WORKSPACE" },
+  { label: "People", icon: Users, group: "WORKSPACE" },
+  { label: "Case plan", icon: ClipboardList, group: "CASE MANAGEMENT" },
+  { label: "Court & deadlines", icon: CalendarDays, group: "CASE MANAGEMENT" },
+  { label: "Records requests", icon: Archive, group: "RECORDS & OVERSIGHT" },
+  { label: "Reference library", icon: BookOpen, group: "RECORDS & OVERSIGHT" },
+];
+
+function statusClass(status: string) {
+  return status.toLowerCase().replaceAll(" ", "-");
+}
+
+function App() {
+  const [section, setSection] = useState<Section>("Overview");
+  const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
+    try {
+      const saved = localStorage.getItem("famside-demo-timeline");
+      return saved ? JSON.parse(saved) as TimelineItem[] : initialTimeline;
+    } catch { return initialTimeline; }
+  });
+  const [documents, setDocuments] = useState<DocumentItem[]>(() => {
+    try {
+      const saved = localStorage.getItem("famside-demo-documents");
+      return saved ? JSON.parse(saved) as DocumentItem[] : initialDocuments;
+    } catch { return initialDocuments; }
+  });
+  const [query, setQuery] = useState("");
+  const [showAddEvent, setShowAddEvent] = useState(false);
+  const [showAddDocument, setShowAddDocument] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const filteredTimeline = useMemo(() => timeline.filter((item) =>
+    [item.title, item.detail, item.category, item.status, item.source].join(" ").toLowerCase().includes(query.toLowerCase())
+  ).sort((a, b) => b.date.localeCompare(a.date)), [timeline, query]);
+
+  function addTimeline(item: Omit<TimelineItem, "id">) {
+    const next = [{ ...item, id: Date.now() }, ...timeline];
+    setTimeline(next);
+    localStorage.setItem("famside-demo-timeline", JSON.stringify(next));
+    setShowAddEvent(false);
+    setNotice("Timeline entry added to this browser's local demo storage.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
+  function addDocument(item: Omit<DocumentItem, "id">) {
+    const next = [{ ...item, id: Date.now() }, ...documents];
+    setDocuments(next);
+    localStorage.setItem("famside-demo-documents", JSON.stringify(next));
+    setShowAddDocument(false);
+    setNotice("Document inventory item added to this browser's local demo storage.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
+  function exportDemoData() {
+    const blob = new Blob([JSON.stringify({ timeline, documents }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "famside-demo-export.json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const groups = [...new Set(nav.map((item) => item.group))];
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+        <div className="brand-row">
+          <div className="brand-mark"><HeartHandshake size={22} strokeWidth={1.8} /></div>
+          <div><div className="brand-name">FamSide</div><div className="brand-caption">FAMILY CASE WORKSPACE</div></div>
+          <button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={18} /></button>
+        </div>
+        <div className="case-switcher">
+          <div className="case-avatar">FC</div>
+          <div className="case-switcher-copy"><strong>Family Case</strong><span>Washington · Demo workspace</span></div>
+          <ChevronDown size={16} className="muted-icon" />
+        </div>
+        <nav aria-label="Main navigation">
+          {groups.map((group) => (
+            <div className="nav-group" key={group}>
+              <div className="nav-heading">{group}</div>
+              {nav.filter((item) => item.group === group).map((item) => {
+                const Icon = item.icon;
+                return <button key={item.label} className={`nav-item ${section === item.label ? "active" : ""}`} onClick={() => { setSection(item.label); setMobileNav(false); }}>
+                  <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>
+                  {item.label === "Documents" && <span className="nav-count">{documents.length}</span>}
+                </button>;
+              })}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="privacy-mini"><ShieldCheck size={17} /><div><strong>Privacy-first design</strong><span>Prototype · synthetic data only</span></div></div>
+          <button className="nav-item" onClick={() => setNotice("Settings and security controls are planned; this prototype is not approved for real case data.")}><Settings2 size={17} /><span>Settings</span></button>
+          <div className="profile-row"><div className="profile-avatar">FS</div><div><strong>Demo workspace</strong><span>Local prototype</span></div><CircleHelp size={17} className="muted-icon" /></div>
+        </div>
+      </aside>
+
+      {mobileNav && <button className="scrim" aria-label="Close navigation overlay" onClick={() => setMobileNav(false)} />}
+
+      <main className="main-panel">
+        <header className="topbar">
+          <div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={20} /></button><span className="breadcrumb">Workspace</span><span className="breadcrumb-separator">/</span><strong>{section}</strong></div>
+          <div className="topbar-actions"><span className="demo-pill"><span className="demo-dot" /> DEMO DATA</span><button className="icon-button" aria-label="Help" onClick={() => setNotice("FamSide is a planning prototype. Use synthetic information only.")}><CircleHelp size={18} /></button></div>
+        </header>
+
+        <div className="content">
+          <div className="prototype-banner"><LockKeyhole size={16} /><span><strong>Prototype mode.</strong> All example records are fictional. Do not enter real child-welfare or confidential information.</span><button aria-label="Dismiss warning" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={15} /></button></div>
+
+          {section === "Overview" && <>
+            <div className="page-heading"><div><div className="eyebrow">WASHINGTON · FAMILY-SIDE CASE ORGANIZATION</div><h1>Your case, organized.</h1><p>A clear workspace for records, events, relationships, and the questions still needing answers.</p></div><button className="primary-button" onClick={() => setShowAddEvent(true)}><Plus size={17} /> Add timeline entry</button></div>
+            <div className="metric-grid">
+              <div className="metric-card"><div className="metric-top"><span>Timeline entries</span><span className="metric-icon blue"><Activity size={18} /></span></div><div className="metric-number">{timeline.length}</div><div className="metric-foot">Source-linked chronology</div></div>
+              <div className="metric-card"><div className="metric-top"><span>Documents catalogued</span><span className="metric-icon green"><FileText size={18} /></span></div><div className="metric-number">{documents.length}</div><div className="metric-foot">Inventory items, not file uploads</div></div>
+              <div className="metric-card"><div className="metric-top"><span>Open questions</span><span className="metric-icon gold"><CircleHelp size={18} /></span></div><div className="metric-number">{timeline.filter((item) => item.status === "Unknown" || item.status === "Disputed").length}</div><div className="metric-foot">Disputed or not yet verified</div></div>
+              <div className="metric-card"><div className="metric-top"><span>People</span><span className="metric-icon plum"><Users size={18} /></span></div><div className="metric-number">0</div><div className="metric-foot">People module planned</div></div>
+            </div>
+            <div className="dashboard-grid">
+              <section className="panel timeline-panel">
+                <div className="panel-heading"><div><h2>Recent timeline</h2><p>Events and reports, with source status preserved</p></div><button className="text-button" onClick={() => setSection("Timeline")}>View all <ArrowUpRight size={15} /></button></div>
+                <TimelineList items={filteredTimeline.slice(0, 4)} />
+                <button className="panel-footer-button" onClick={() => setSection("Timeline")}>Open full timeline <ArrowUpRight size={15} /></button>
+              </section>
+              <section className="panel documents-panel">
+                <div className="panel-heading"><div><h2>Document inventory</h2><p>Track what you have and what needs review</p></div><button className="icon-button" aria-label="Add document" onClick={() => setShowAddDocument(true)}><Plus size={18} /></button></div>
+                <div className="document-list">{documents.slice(0, 4).map((doc) => <DocumentRow key={doc.id} doc={doc} />)}</div>
+                <button className="panel-footer-button" onClick={() => setSection("Documents")}>View all documents <ArrowUpRight size={15} /></button>
+              </section>
+            </div>
+            <section className="principle-card"><div className="principle-icon"><ShieldCheck size={20} /></div><div><h3>Separate the record from the conclusion.</h3><p>FamSide preserves what a source says, what a person reports, what is disputed, and what remains unknown. A missing document is a question to investigate—not proof that an event did not happen.</p></div><span className="principle-tag">CORE PRINCIPLE</span></section>
+          </>}
+
+          {section === "Timeline" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE HISTORY</div><h1>Timeline</h1><p>Every entry should identify its source and preserve uncertainty.</p></div><button className="primary-button" onClick={() => setShowAddEvent(true)}><Plus size={17} /> Add entry</button></div><div className="toolbar"><label className="search-box"><Search size={17} /><input placeholder="Search timeline, source, or status…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><span className="result-count">{filteredTimeline.length} entries</span></div><TimelineList items={filteredTimeline} /></section>}
+
+          {section === "Documents" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">SOURCE LIBRARY</div><h1>Document inventory</h1><p>Catalogue records and track review status. This prototype does not upload document files.</p></div><button className="primary-button" onClick={() => setShowAddDocument(true)}><Plus size={17} /> Add document</button></div><div className="document-table"><div className="table-head"><span>DOCUMENT</span><span>TYPE</span><span>DATE</span><span>REVIEW STATUS</span></div>{documents.map((doc) => <div className="table-row" key={doc.id}><div className="table-document"><div className="file-icon"><FileText size={17} /></div><strong>{doc.title}</strong></div><span>{doc.type}</span><span>{doc.date}</span><span className={`review-status ${statusClass(doc.status)}`}>{doc.status}</span></div>)}</div><div className="document-actions"><button className="secondary-button" onClick={exportDemoData}><Upload size={16} /> Export demo data (.json)</button><span>Exports contain this browser's saved demo entries.</span></div></section>}
+
+          {section !== "Overview" && section !== "Timeline" && section !== "Documents" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
+
+          <footer className="app-footer"><span>FamSide · Independent open-source project</span><span><LockKeyhole size={13} /> Local browser demo storage · Not production-secure</span></footer>
+        </div>
+      </main>
+
+      {notice && <div className="toast" role="status"><CheckCircle2 size={17} />{notice}<button aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={15} /></button></div>}
+      {showAddEvent && <AddEventModal onClose={() => setShowAddEvent(false)} onSave={addTimeline} />}
+      {showAddDocument && <AddDocumentModal onClose={() => setShowAddDocument(false)} onSave={addDocument} />}
+    </div>
+  );
+}
+
+function TimelineList({ items }: { items: TimelineItem[] }) {
+  if (!items.length) return <div className="empty-state"><Search size={22} /><strong>No matching entries</strong><span>Try another search term.</span></div>;
+  return <div className="timeline-list">{items.map((item) => <article className="timeline-item" key={item.id}><div className="timeline-rail"><span className="timeline-marker"><CircleDot size={13} /></span></div><div className="timeline-content"><div className="timeline-meta"><time>{new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time><span className="timeline-category">{item.category}</span><span className={`status-badge ${statusClass(item.status)}`}>{item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p><div className="source-reference"><FileText size={13} /><span>{item.source}</span></div></div></article>)}</div>;
+}
+
+function DocumentRow({ doc }: { doc: DocumentItem }) {
+  return <div className="document-row"><div className="file-icon"><FileText size={17} /></div><div className="document-row-copy"><strong>{doc.title}</strong><span>{doc.type} · {doc.date}</span></div><span className={`review-status ${statusClass(doc.status)}`}>{doc.status}</span></div>;
+}
+
+function AddEventModal({ onClose, onSave }: { onClose: () => void; onSave: (item: Omit<TimelineItem, "id">) => void }) {
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [category, setCategory] = useState("Family report");
+  const [status, setStatus] = useState<RecordStatus>("Family-reported");
+  const [source, setSource] = useState("");
+  const [detail, setDetail] = useState("");
+  function submit(e: React.FormEvent) { e.preventDefault(); if (!title.trim() || !source.trim()) return; onSave({ title: title.trim(), date, category, status, source: source.trim(), detail: detail.trim() }); }
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Source reference<input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic email" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
+}
+
+function AddDocumentModal({ onClose, onSave }: { onClose: () => void; onSave: (item: Omit<DocumentItem, "id">) => void }) {
+  const [title, setTitle] = useState("");
+  const [type, setType] = useState("Agency record");
+  const [date, setDate] = useState(new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }));
+  const [status, setStatus] = useState("Needs review");
+  function submit(e: React.FormEvent) { e.preventDefault(); if (!title.trim()) return; onSave({ title: title.trim(), type, date, status }); }
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="document-modal-title"><div className="modal-heading"><div><div className="eyebrow">SOURCE LIBRARY</div><h2 id="document-modal-title">Catalogue a document</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />This adds an inventory entry only. It does not upload a file.</div><form onSubmit={submit}><label>Document title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Use a fictional or generic label" /></label><div className="form-grid"><label>Source type<select value={type} onChange={(e) => setType(e.target.value)}><option>Agency record</option><option>Court record</option><option>Family record</option><option>School record</option><option>Medical record</option><option>Email</option><option>Other</option></select></label><label>Date label<input value={date} onChange={(e) => setDate(e.target.value)} /></label></div><label>Review status<select value={status} onChange={(e) => setStatus(e.target.value)}><option>Needs review</option><option>Unverified</option><option>Reviewed</option><option>Follow-up needed</option></select></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Add to inventory</button></div></form></section></div>;
+}
+
+export default App;
