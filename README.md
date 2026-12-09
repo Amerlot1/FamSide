@@ -47,7 +47,7 @@ Do not upload real child-welfare files, child-identifying information, medical o
 
 ## License
 
-A license has not yet been selected. Until an OSI-approved license is added, do not assume this repository is released under a particular open-source license. License selection is an early project decision.
+FamSide is licensed under the MIT License; see [LICENSE](LICENSE). The project is an independent community effort.
 
 ## Disclaimer
 
