@@ -36,7 +36,7 @@ const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
 ];
 
 function statusClass(status: string) {
-  return status.toLowerCase().replaceAll(" ", "-");
+  return status.toLowerCase().replace(/ /g, "-");
 }
 
 function App() {
