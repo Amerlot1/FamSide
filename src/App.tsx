@@ -6,10 +6,12 @@ import {
   Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot
 } from "lucide-react";
 
-type Section = "Overview" | "Timeline" | "Documents" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
+type Section = "Overview" | "Timeline" | "Documents" | "Discrepancy register" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
 type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
 type TimelineItem = { id: number; date: string; title: string; detail: string; category: string; status: RecordStatus; source: string; sourceDocumentId?: number | null };
 type DocumentItem = { id: number; title: string; type: string; date: string; status: string };
+type DiscrepancyStatus = "Open" | "Needs records" | "Under review" | "Partially resolved" | "Resolved with explanation" | "Unable to resolve";
+type DiscrepancyItem = { id: number; title: string; summary: string; question: string; status: DiscrepancyStatus; supportingDocumentId: number | null; conflictingDocumentId: number | null; notes: string; resolution: string; createdAt: string };
 
 const initialTimeline: TimelineItem[] = [
   { id: 1, date: "2026-04-06", title: "Screening decision recorded", detail: "Example entry: a screening decision is referenced in a source record. Review the original document before drawing conclusions.", category: "Agency record", status: "Source states", source: "DEMO-001 · Synthetic screening letter", sourceDocumentId: 1 },
@@ -29,6 +31,7 @@ const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Overview", icon: LayoutDashboard, group: "WORKSPACE" },
   { label: "Timeline", icon: Activity, group: "WORKSPACE" },
   { label: "Documents", icon: FolderOpen, group: "WORKSPACE" },
+  { label: "Discrepancy register", icon: CircleHelp, group: "WORKSPACE" },
   { label: "People", icon: Users, group: "WORKSPACE" },
   { label: "Case plan", icon: ClipboardList, group: "CASE MANAGEMENT" },
   { label: "Court & deadlines", icon: CalendarDays, group: "CASE MANAGEMENT" },
@@ -54,9 +57,13 @@ function App() {
       return saved ? JSON.parse(saved) as DocumentItem[] : initialDocuments;
     } catch { return initialDocuments; }
   });
+  const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
+    try { const saved = localStorage.getItem("famside-demo-discrepancies"); return saved ? JSON.parse(saved) as DiscrepancyItem[] : [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]; } catch { return []; }
+  });
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
   const [showAddDocument, setShowAddDocument] = useState(false);
+  const [showAddDiscrepancy, setShowAddDiscrepancy] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -82,8 +89,22 @@ function App() {
     window.setTimeout(() => setNotice(""), 3500);
   }
 
+  function addDiscrepancy(item: Omit<DiscrepancyItem, "id" | "createdAt">) {
+    const next = [{ ...item, id: Date.now(), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
+    setDiscrepancies(next);
+    localStorage.setItem("famside-demo-discrepancies", JSON.stringify(next));
+    setNotice("Discrepancy item saved to this browser’s local demo storage.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
+  function updateDiscrepancyStatus(id: number, status: DiscrepancyStatus, resolution: string) {
+    const next = discrepancies.map((item) => item.id === id ? { ...item, status, resolution } : item);
+    setDiscrepancies(next);
+    localStorage.setItem("famside-demo-discrepancies", JSON.stringify(next));
+  }
+
   function exportDemoData() {
-    const blob = new Blob([JSON.stringify({ timeline, documents }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ timeline, documents, discrepancies }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -164,6 +185,8 @@ function App() {
 
           {section === "Timeline" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE HISTORY</div><h1>Timeline</h1><p>Every entry should identify its source and preserve uncertainty.</p></div><button className="primary-button" onClick={() => setShowAddEvent(true)}><Plus size={17} /> Add entry</button></div><div className="toolbar"><label className="search-box"><Search size={17} /><input placeholder="Search timeline, source, or status…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><span className="result-count">{filteredTimeline.length} entries</span></div><TimelineList items={filteredTimeline} documents={documents} /></section>}
 
+          {section === "Discrepancy register" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">OPEN QUESTIONS · SOURCE COMPARISON</div><h1>Discrepancy register</h1><p>Track conflicting accounts and unresolved questions without deciding which source is true.</p></div><button className="primary-button" onClick={() => setShowAddDiscrepancy(true)}><Plus size={17} /> Add issue</button></div><div className="discrepancy-callout"><ShieldCheck size={17} /><span>A discrepancy is a question to review—not proof of dishonesty or misconduct. A missing record is not proof that an event did not occur.</span></div><div className="discrepancy-list">{discrepancies.map((item) => <article className="discrepancy-card" key={item.id}><div className="discrepancy-card-top"><div><span className="issue-id">ISSUE #{String(item.id).slice(-5)}</span><h2>{item.title}</h2></div><span className={`review-status ${statusClass(item.status)}`}>{item.status}</span></div><p className="discrepancy-summary">{item.summary}</p><div className="discrepancy-question"><strong>Question to resolve</strong><span>{item.question || "Not specified"}</span></div><div className="discrepancy-sources"><div><strong>Supporting reference</strong><span>{documents.find((doc) => doc.id === item.supportingDocumentId)?.title || "No inventory item linked"}</span></div><div><strong>Conflicting reference</strong><span>{documents.find((doc) => doc.id === item.conflictingDocumentId)?.title || "No inventory item linked"}</span></div></div>{item.notes && <div className="discrepancy-notes"><strong>Review notes</strong><p>{item.notes}</p></div>}<div className="discrepancy-update"><label>Status<select value={item.status} onChange={(e) => updateDiscrepancyStatus(item.id, e.target.value as DiscrepancyStatus, item.resolution)}>{["Open","Needs records","Under review","Partially resolved","Resolved with explanation","Unable to resolve"].map((status) => <option key={status}>{status}</option>)}</select></label>{item.status === "Resolved with explanation" ? <label>Resolution explanation<textarea value={item.resolution} onChange={(e) => updateDiscrepancyStatus(item.id, item.status, e.target.value)} placeholder="Explain what the available sources establish and what remains uncertain." rows={2} /></label> : item.resolution && <div className="resolution-note"><strong>Prior resolution note</strong><p>{item.resolution}</p></div>}</div></article>)}</div>{discrepancies.length === 0 && <div className="empty-state"><CircleHelp size={22} /><strong>No discrepancy items yet</strong><span>Add an issue when two sources appear inconsistent or a question remains unanswered.</span></div>}</section>}
+
           {section === "Documents" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">SOURCE LIBRARY</div><h1>Document inventory</h1><p>Catalogue records and track review status. This prototype does not upload document files.</p></div><button className="primary-button" onClick={() => setShowAddDocument(true)}><Plus size={17} /> Add document</button></div><div className="document-table"><div className="table-head"><span>DOCUMENT</span><span>TYPE</span><span>DATE</span><span>REVIEW STATUS</span></div>{documents.map((doc) => <div className="table-row" key={doc.id}><div className="table-document"><div className="file-icon"><FileText size={17} /></div><strong>{doc.title}</strong></div><span>{doc.type}</span><span>{doc.date}</span><span className={`review-status ${statusClass(doc.status)}`}>{doc.status}</span></div>)}</div><div className="document-actions"><button className="secondary-button" onClick={exportDemoData}><Upload size={16} /> Export demo data (.json)</button><span>Exports contain this browser's saved demo entries.</span></div></section>}
 
           {section !== "Overview" && section !== "Timeline" && section !== "Documents" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
@@ -175,6 +198,7 @@ function App() {
       {notice && <div className="toast" role="status"><CheckCircle2 size={17} />{notice}<button aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={15} /></button></div>}
       {showAddEvent && <AddEventModal onClose={() => setShowAddEvent(false)} onSave={addTimeline} documents={documents} />}
       {showAddDocument && <AddDocumentModal onClose={() => setShowAddDocument(false)} onSave={addDocument} />}
+      {showAddDiscrepancy && <AddDiscrepancyModal onClose={() => setShowAddDiscrepancy(false)} onSave={(item) => { addDiscrepancy(item); setShowAddDiscrepancy(false); }} documents={documents} />}
     </div>
   );
 }
@@ -198,6 +222,19 @@ function AddEventModal({ onClose, onSave, documents }: { onClose: () => void; on
   const [detail, setDetail] = useState("");
   function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || (!sourceDocumentId && !source.trim())) return; const linkedDocument = documents.find((doc) => doc.id === Number(sourceDocumentId)); onSave({ title: title.trim(), date, category, status, source: linkedDocument ? `${linkedDocument.title} · inventory record` : source.trim(), sourceDocumentId: linkedDocument?.id ?? null, detail: detail.trim() }); }
   return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Link an inventory document (optional)<select value={sourceDocumentId} onChange={(e) => setSourceDocumentId(e.target.value)}><option value="">No inventory link — use a source label below</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title} · {doc.type}</option>)}</select><span className="field-help">Linking a document creates a direct relationship to its inventory record. It does not verify the document contents.</span></label><label>Source label {sourceDocumentId ? "(optional when linked)" : ""}<input required={!sourceDocumentId} value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic family note" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
+}
+
+function AddDiscrepancyModal({ onClose, onSave, documents }: { onClose: () => void; onSave: (item: Omit<DiscrepancyItem, "id" | "createdAt">) => void; documents: DocumentItem[] }) {
+  const [title, setTitle] = useState("");
+  const [summary, setSummary] = useState("");
+  const [question, setQuestion] = useState("");
+  const [status, setStatus] = useState<DiscrepancyStatus>("Open");
+  const [supportingDocumentId, setSupportingDocumentId] = useState("");
+  const [conflictingDocumentId, setConflictingDocumentId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [resolution, setResolution] = useState("");
+  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || !summary.trim() || !question.trim()) return; if (status === "Resolved with explanation" && !resolution.trim()) return; onSave({ title: title.trim(), summary: summary.trim(), question: question.trim(), status, supportingDocumentId: supportingDocumentId ? Number(supportingDocumentId) : null, conflictingDocumentId: conflictingDocumentId ? Number(conflictingDocumentId) : null, notes: notes.trim(), resolution: resolution.trim() }); }
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="discrepancy-modal-title"><div className="modal-heading"><div><div className="eyebrow">SOURCE COMPARISON</div><h2 id="discrepancy-modal-title">Add discrepancy issue</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Describe the question neutrally; do not label a person or source dishonest.</div><form onSubmit={submit}><label>Neutral issue title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Is the date confirmed by the available records?" /></label><label>What appears inconsistent or unresolved?<textarea required value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} placeholder="Describe what the sources say without assuming which is correct." /></label><label>Question to resolve<input required value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="What specific point needs clarification?" /></label><div className="form-grid"><label>Supporting reference<select value={supportingDocumentId} onChange={(e) => setSupportingDocumentId(e.target.value)}><option value="">No inventory link</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label><label>Conflicting reference<select value={conflictingDocumentId} onChange={(e) => setConflictingDocumentId(e.target.value)}><option value="">No inventory link</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label></div><label>Status<select value={status} onChange={(e) => setStatus(e.target.value as DiscrepancyStatus)}>{["Open","Needs records","Under review","Partially resolved","Resolved with explanation","Unable to resolve"].map((value) => <option key={value}>{value}</option>)}</select></label>{status === "Resolved with explanation" && <label>Resolution explanation<input required value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="What do the available sources establish?" /></label>}<label>Review notes<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Records to request, follow-up questions, or limits of current review." /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save issue</button></div></form></section></div>;
 }
 
 function AddDocumentModal({ onClose, onSave }: { onClose: () => void; onSave: (item: Omit<DocumentItem, "id">) => void }) {
