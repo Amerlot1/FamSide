@@ -46,3 +46,14 @@
 .case-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #eff1ee;padding-top:15px}
 .case-form-footer>span{font-size:10px;color:var(--muted)}
 @media(max-width:760px){.case-summary-grid{grid-template-columns:1fr}.case-form{padding:15px}.case-form-heading{align-items:flex-start;flex-direction:column}.case-form-footer{align-items:stretch;flex-direction:column}.case-form-footer .primary-button{justify-content:center}}
+
+
+/* Case participant relationship register */
+.relationship-panel { margin-top: 18px; padding: 22px; }
+.relationship-list { display: grid; gap: 10px; }
+.relationship-row { border: 1px solid var(--border, #e7e4e0); border-radius: 12px; padding: 14px 16px; background: var(--surface, #fff); }
+.relationship-row > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.relationship-row > div strong { font-size: 13px; }
+.relationship-row > div span { color: var(--muted, #716d68); font-size: 12px; padding: 4px 8px; border-radius: 999px; background: var(--surface-muted, #f4f1ee); }
+.relationship-row p { margin: 9px 0 4px; color: var(--muted, #716d68); font-size: 12px; }
+.relationship-row small { color: var(--muted, #716d68); line-height: 1.5; }
