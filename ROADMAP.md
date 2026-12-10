@@ -34,10 +34,16 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [ ] Reports that preserve source links and uncertainty labels
 
 ## Phase 3 — Washington reference library
+- [x] Add searchable initial authority catalog for core Washington child-welfare statutes, regulations, DCYF policies, and uploaded training references (initial seed; not exhaustive)
 - [ ] Catalog public statutes, regulations, policies, and forms
-- [ ] Record issuing authority, source link, relevant dates, and last-checked date
-- [ ] Distinguish binding law from agency guidance and general information
+- [x] Show issuing authority, official source links, topic, and last-checked date for seed records
+- [ ] Record historical versions, exact provision/paragraph citations, and verified effective dates
+- [x] Distinguish statutes, regulations, agency policies, and training references in the UI
+- [ ] Distinguish binding law from agency guidance and general information at provision/rule level
 - [ ] Establish a process for reviewing source changes
+- [ ] Implement provision-level rule records with elements, exceptions, triggers, and test cases
+- [ ] Match rule elements to case events and pinpointed evidence/counterevidence
+- [ ] Generate review flags with uncertainty labels; never auto-declare a legal violation
 - [ ] Keep jurisdiction-specific rules separate from core case records
 
 ## Phase 4 — Security and reliability
