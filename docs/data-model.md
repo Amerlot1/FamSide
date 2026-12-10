@@ -65,4 +65,8 @@ This model does not authorize storing real sensitive records in this public repo
 
 ## Current prototype boundary
 
-The Case Workspace screen currently edits one browser-local demo workspace. It is not yet a multi-case model: the case record does not have a durable internal case ID, and participants, events, documents, and discrepancies are not all linked through an enforced case foreign key. Do not treat the current UI as secure storage or as production case management.
+The Case Workspace screen edits one browser-local demo workspace and now carries a stable local `caseId` field. Existing saved workspaces are merged with the demo defaults on load, so older local data receives the synthetic demo identifier when it has no `caseId`. This identifier is a FamSide-local identifier only; it is not a DCYF/FamLink case number.
+
+Participants, timeline entries, documents, and discrepancies are still stored in separate browser-local collections and are **not yet enforced through case foreign keys**. The export bundle now includes the case workspace, participants, timeline, document inventory, discrepancy register, export timestamp, schema version, and explicit limitations. This is a convenience export, not a secure backup or a production data migration.
+
+Do not treat the current UI as secure storage or as production case management.
