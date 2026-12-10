@@ -1,0 +1,518 @@
+{
+  "schemaVersion": "1.0.0",
+  "fixtureType": "synthetic-family-case",
+  "syntheticOnly": true,
+  "warning": "All names, dates, documents, events, and statements are fictional. This fixture is for UX and data-flow testing only. It is not legal advice, a real case record, or a statement of Washington law.",
+  "case": {
+    "id": "FS-CASE-DEMO-001",
+    "title": "Example Family Case — Demo Only",
+    "jurisdiction": "Washington",
+    "county": "Example County (fictional)",
+    "status": "open",
+    "openedOn": "2025-04-01",
+    "summary": "A fictional child-welfare case used to test whether families can distinguish source records, family-reported information, disputed statements, and unknown details.",
+    "standingNotice": "FamSide is an independent organizational tool, not legal advice. It does not access DCYF FamLink."
+  },
+  "statusLabels": {
+    "documented": "Information stated in an identified source record.",
+    "reportedBySomeone": "Information attributed to a person or source; not independently confirmed by this label.",
+    "disputed": "Sources or participants disagree about the information.",
+    "notKnownYet": "The available fixture records do not establish the answer."
+  },
+  "people": [
+    {
+      "id": "P-001",
+      "displayName": "Alex Example",
+      "role": "Child",
+      "synthetic": true
+    },
+    {
+      "id": "P-002",
+      "displayName": "Jordan Example",
+      "role": "Parent",
+      "synthetic": true
+    },
+    {
+      "id": "P-003",
+      "displayName": "Casey Example",
+      "role": "Kinship caregiver",
+      "synthetic": true
+    },
+    {
+      "id": "P-004",
+      "displayName": "Morgan Example",
+      "role": "Assigned worker (fictional)",
+      "synthetic": true
+    },
+    {
+      "id": "P-005",
+      "displayName": "Taylor Example",
+      "role": "Attorney (fictional)",
+      "synthetic": true
+    },
+    {
+      "id": "P-006",
+      "displayName": "Riley Example",
+      "role": "Service provider (fictional)",
+      "synthetic": true
+    }
+  ],
+  "documents": [
+    {
+      "id": "DOC-001",
+      "title": "Initial intake summary (fictional)",
+      "documentType": "Agency record",
+      "documentDate": "2025-04-01",
+      "receivedAt": "2025-04-03T10:15:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Contains an intake summary; the reporter's identity is not displayed in this family view."
+    },
+    {
+      "id": "DOC-002",
+      "title": "Screening decision notice (fictional)",
+      "documentType": "Agency record",
+      "documentDate": "2025-04-02",
+      "receivedAt": "2025-04-03T10:18:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Records a screening decision. The fixture does not determine whether the decision was legally correct."
+    },
+    {
+      "id": "DOC-003",
+      "title": "Family contact notes (fictional)",
+      "documentType": "Family note",
+      "documentDate": "2025-04-04",
+      "receivedAt": "2025-04-04T19:30:00-07:00",
+      "sourceStatus": "Reported by someone",
+      "notes": "Written by Jordan Example; represents that person's account."
+    },
+    {
+      "id": "DOC-004",
+      "title": "Placement planning meeting summary (fictional)",
+      "documentType": "Meeting record",
+      "documentDate": "2025-04-07",
+      "receivedAt": "2025-04-09T09:00:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Summary of topics recorded as discussed; not proof that all participants agreed."
+    },
+    {
+      "id": "DOC-005",
+      "title": "Temporary placement confirmation (fictional)",
+      "documentType": "Agency record",
+      "documentDate": "2025-04-08",
+      "receivedAt": "2025-04-08T16:45:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Confirms a placement date in this fictional case."
+    },
+    {
+      "id": "DOC-006",
+      "title": "School attendance summary (fictional)",
+      "documentType": "School record",
+      "documentDate": "2025-04-15",
+      "receivedAt": "2025-04-17T11:00:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Summarizes attendance for a limited date range; does not establish the reason for each absence."
+    },
+    {
+      "id": "DOC-007",
+      "title": "Service referral letter (fictional)",
+      "documentType": "Referral",
+      "documentDate": "2025-04-18",
+      "receivedAt": "2025-04-21T13:10:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "A referral is not evidence that a service was started or completed."
+    },
+    {
+      "id": "DOC-008",
+      "title": "Visit log extract (fictional)",
+      "documentType": "Agency record",
+      "documentDate": "2025-05-02",
+      "receivedAt": "2025-05-05T15:00:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Contains two entries with inconsistent descriptions of one scheduled contact."
+    },
+    {
+      "id": "DOC-009",
+      "title": "Court hearing minute entry (fictional)",
+      "documentType": "Court record",
+      "documentDate": "2025-05-12",
+      "receivedAt": "2025-05-13T08:45:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "The minute entry records a hearing date and listed outcomes. The fixture does not contain a signed order."
+    },
+    {
+      "id": "DOC-010",
+      "title": "Records request and delivery log (fictional)",
+      "documentType": "Family record",
+      "documentDate": "2025-05-20",
+      "receivedAt": "2025-05-20T17:00:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "Tracks a fictional request and a partial delivery; it does not prove the production is complete."
+    }
+  ],
+  "intakes": [
+    {
+      "id": "INT-001",
+      "receivedAt": "2025-04-01T09:20:00-07:00",
+      "receivedAtSourceNote": "Timestamp appears in fictional DOC-001.",
+      "reportingSourceType": "unknown",
+      "reportingSourceVisible": false,
+      "verification": "Documented",
+      "concernIds": [
+        "CON-001",
+        "CON-002"
+      ],
+      "screeningDecisionId": "SCREEN-001",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-001",
+          "pinpoint": "Page 1, heading 'Intake summary'",
+          "relation": "supports"
+        }
+      ]
+    }
+  ],
+  "concerns": [
+    {
+      "id": "CON-001",
+      "text": "The intake summary records a concern about school attendance.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-001",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "text": "The intake summary refers to a concern about missed family contact.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-001",
+          "pinpoint": "Page 2"
+        }
+      ]
+    }
+  ],
+  "screeningDecisions": [
+    {
+      "id": "SCREEN-001",
+      "decisionText": "The fictional notice records that the intake was screened for follow-up.",
+      "decidedAt": "2025-04-02T14:00:00-07:00",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-002",
+          "pinpoint": "Page 1"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "id": "EV-001",
+      "date": "2025-04-01",
+      "title": "Intake recorded",
+      "detail": "The intake summary shows a received date of April 1.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-001",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "EV-002",
+      "date": "2025-04-02",
+      "title": "Screening decision recorded",
+      "detail": "A screening decision notice is dated April 2.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-002",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "EV-003",
+      "date": "2025-04-04",
+      "title": "Parent records a question about contact",
+      "detail": "Jordan's note says they did not understand how to arrange the next contact.",
+      "status": "Reported by someone",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-003",
+          "pinpoint": "Paragraph 2"
+        }
+      ]
+    },
+    {
+      "id": "EV-004",
+      "date": "2025-04-07",
+      "title": "Placement planning meeting",
+      "detail": "The meeting summary lists placement options discussed. It does not show that every option was agreed upon.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-004",
+          "pinpoint": "Pages 1–2"
+        }
+      ]
+    },
+    {
+      "id": "EV-005",
+      "date": "2025-04-08",
+      "title": "Temporary placement confirmed",
+      "detail": "The placement confirmation identifies April 8 as the start date.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-005",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "EV-006",
+      "date": "2025-04-10",
+      "title": "Caregiver asks about school enrollment",
+      "detail": "Casey reports asking which school should receive enrollment documents.",
+      "status": "Reported by someone",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-003",
+          "pinpoint": "Paragraph 4"
+        }
+      ]
+    },
+    {
+      "id": "EV-007",
+      "date": "2025-04-15",
+      "title": "School attendance period begins in summary",
+      "detail": "The school record covers an attendance period. The reason for individual absences is not established by the summary alone.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-006",
+          "pinpoint": "Attendance range"
+        }
+      ]
+    },
+    {
+      "id": "EV-008",
+      "date": "2025-04-18",
+      "title": "Service referral issued",
+      "detail": "A referral letter is recorded. The fixture contains no confirmation that services began.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-007",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "EV-009",
+      "date": "2025-04-22",
+      "title": "Family reports a scheduling change",
+      "detail": "Jordan reports being told that a scheduled contact time changed; the fixture contains no separate notice confirming the change.",
+      "status": "Reported by someone",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-003",
+          "pinpoint": "Paragraph 5"
+        }
+      ]
+    },
+    {
+      "id": "EV-010",
+      "date": "2025-04-25",
+      "title": "Contact listed in visit log",
+      "detail": "One entry in the visit log describes a contact as completed.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-008",
+          "pinpoint": "Entry A"
+        }
+      ]
+    },
+    {
+      "id": "EV-011",
+      "date": "2025-04-25",
+      "title": "Same contact described differently",
+      "detail": "A second entry in the same log describes the contact as rescheduled. The records conflict.",
+      "status": "Disputed",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-008",
+          "pinpoint": "Entry B"
+        }
+      ]
+    },
+    {
+      "id": "EV-012",
+      "date": "2025-05-02",
+      "title": "Visit log extract prepared",
+      "detail": "The extract includes the inconsistent descriptions noted above.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-008",
+          "pinpoint": "Entries A–B"
+        }
+      ]
+    },
+    {
+      "id": "EV-013",
+      "date": "2025-05-12",
+      "title": "Court hearing minute entry",
+      "detail": "A minute entry records that a hearing occurred. A signed order is not included in this fixture.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-009",
+          "pinpoint": "Full entry"
+        }
+      ]
+    },
+    {
+      "id": "EV-014",
+      "date": "2025-05-16",
+      "title": "Family requests records",
+      "detail": "The family log records a request for case-related records.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-010",
+          "pinpoint": "Request log"
+        }
+      ]
+    },
+    {
+      "id": "EV-015",
+      "date": "2025-05-20",
+      "title": "Partial records delivery recorded",
+      "detail": "The delivery log lists documents received and leaves open whether other requested records remain outstanding.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-010",
+          "pinpoint": "Delivery log"
+        }
+      ]
+    }
+  ],
+  "discrepancies": [
+    {
+      "id": "DISC-001",
+      "title": "Visit status differs within the same log",
+      "question": "Was the April 25 contact completed or rescheduled?",
+      "status": "Open",
+      "summary": "Entry A says completed; Entry B says rescheduled.",
+      "supportingSourceRefs": [
+        {
+          "documentId": "DOC-008",
+          "pinpoint": "Entry A"
+        }
+      ],
+      "conflictingSourceRefs": [
+        {
+          "documentId": "DOC-008",
+          "pinpoint": "Entry B"
+        }
+      ],
+      "missingEvidence": [
+        "Any amended log or clarification from the record author"
+      ],
+      "preliminaryStatus": "Disputed",
+      "doNotInfer": "Do not infer which entry is correct solely from order or wording."
+    },
+    {
+      "id": "DISC-002",
+      "title": "Reported scheduling change lacks a separate notice",
+      "question": "Was a written or electronic notice of the contact change sent?",
+      "status": "Needs records",
+      "summary": "The family note reports a change, but the fixture includes no separate notice.",
+      "supportingSourceRefs": [
+        {
+          "documentId": "DOC-003",
+          "pinpoint": "Paragraph 5"
+        }
+      ],
+      "conflictingSourceRefs": [],
+      "missingEvidence": [
+        "Relevant email, text, call log, or contact note, if one exists"
+      ],
+      "preliminaryStatus": "Not known yet",
+      "doNotInfer": "Absence from this fixture does not prove that no notice was sent."
+    },
+    {
+      "id": "DISC-003",
+      "title": "Records delivery completeness is unclear",
+      "question": "Were all items covered by the request included in the delivery?",
+      "status": "Needs records",
+      "summary": "The log records a partial delivery but does not include a complete item-by-item response.",
+      "supportingSourceRefs": [
+        {
+          "documentId": "DOC-010",
+          "pinpoint": "Delivery log"
+        }
+      ],
+      "conflictingSourceRefs": [],
+      "missingEvidence": [
+        "Copy of the original request",
+        "Production index or written response identifying withheld or unavailable items"
+      ],
+      "preliminaryStatus": "Not known yet",
+      "doNotInfer": "A partial delivery log alone does not establish that the custodian failed to produce a record."
+    }
+  ],
+  "familyViewExamples": [
+    {
+      "id": "FV-001",
+      "heading": "A contact entry is unclear",
+      "plainLanguageText": "The visit log describes the April 25 contact in two different ways. One entry says it was completed; another says it was rescheduled.",
+      "status": "Disputed",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-008",
+          "pinpoint": "Entries A–B"
+        }
+      ],
+      "originalWordingAvailable": true,
+      "explanationStatus": "written by FamSide",
+      "feedbackEnabled": true
+    },
+    {
+      "id": "FV-002",
+      "heading": "The records do not answer whether notice was sent",
+      "plainLanguageText": "The family note mentions a scheduling change. The documents in this example do not show a separate notice, so this remains unknown.",
+      "status": "Not known yet",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-003",
+          "pinpoint": "Paragraph 5"
+        }
+      ],
+      "originalWordingAvailable": true,
+      "explanationStatus": "written by FamSide",
+      "feedbackEnabled": true
+    }
+  ],
+  "uxAcceptanceChecks": [
+    "Every family-view statement has at least one source reference or is explicitly marked as user-entered guidance.",
+    "Opening a source reference shows the original wording and pinpoint without replacing it with a paraphrase.",
+    "A missing record is described as missing from the available set, not proof the event did not happen.",
+    "Conflicting entries display both sources and the status 'Disputed'.",
+    "Plain-language explanations have a status: written by FamSide, reviewed, or needs review.",
+    "Reporter identity is not shown when reportingSourceVisible is false.",
+    "Legal authority labels distinguish law, agency policy, and general guidance.",
+    "Deadline labels identify whether a date comes from a court order, verified legal rule, unverified policy, or user entry.",
+    "A feedback action can log that an explanation seems wrong without editing the source record.",
+    "The standing notice says FamSide is not legal advice and does not access FamLink."
+  ]
+}
