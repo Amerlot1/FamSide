@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import LegalReferenceLibrary from "./LegalReferenceLibrary";
 import ComplianceRuleWorkbench from "./ComplianceRuleWorkbench";
+import FamilyEvidenceView from "./FamilyEvidenceView";
 import {
   Activity, Archive, BookOpen, CalendarDays, CheckCircle2, ChevronDown,
   CircleHelp, ClipboardList, FileText, FolderOpen, HeartHandshake,
@@ -8,7 +9,7 @@ import {
   Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot
 } from "lucide-react";
 
-type Section = "Overview" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library" | "Compliance rules";
+type Section = "Overview" | "Family evidence" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library" | "Compliance rules";
 type CaseStatus = "Planning" | "Active" | "On hold" | "Closed" | "Unknown";
 type CaseWorkspace = { caseId: string; label: string; jurisdiction: string; county: string; status: CaseStatus; openedDate: string; reviewDate: string; summary: string; sourceNote: string };
 type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
@@ -49,6 +50,7 @@ const initialCase: CaseWorkspace = { caseId: "FAMSIDE-DEMO-CASE-0001", label: "F
 const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Overview", icon: LayoutDashboard, group: "WORKSPACE" },
   { label: "Case workspace", icon: FolderOpen, group: "WORKSPACE" },
+  { label: "Family evidence", icon: HeartHandshake, group: "WORKSPACE" },
   { label: "Timeline", icon: Activity, group: "WORKSPACE" },
   { label: "Documents", icon: FolderOpen, group: "WORKSPACE" },
   { label: "Discrepancy register", icon: CircleHelp, group: "WORKSPACE" },
@@ -217,6 +219,7 @@ function App() {
         <div className="content">
           <div className="prototype-banner"><LockKeyhole size={16} /><span><strong>Prototype mode.</strong> All example records are fictional. Do not enter real child-welfare or confidential information.</span><button aria-label="Dismiss warning" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={15} /></button></div>
 
+          {section === "Family evidence" && <FamilyEvidenceView />}
           {section === "Case workspace" && <CaseWorkspaceView value={caseWorkspace} onSave={saveCaseWorkspace} participantCount={participants.length} eventCount={timeline.length} documentCount={documents.length} />}
 
           {section === "Overview" && <>
@@ -253,7 +256,7 @@ function App() {
           {section === "Reference library" && <LegalReferenceLibrary />}
           {section === "Compliance rules" && <ComplianceRuleWorkbench timeline={timeline} documents={documents} />}
 
-          {section !== "Overview" && section !== "Case workspace" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && section !== "Reference library" && section !== "Compliance rules" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
+          {section !== "Overview" && section !== "Family evidence" && section !== "Case workspace" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && section !== "Reference library" && section !== "Compliance rules" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
 
           <footer className="app-footer"><span>FamSide · Independent open-source project</span><span><LockKeyhole size={13} /> Local browser demo storage · Not production-secure</span></footer>
         </div>
