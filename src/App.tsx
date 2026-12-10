@@ -6,7 +6,9 @@ import {
   Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot
 } from "lucide-react";
 
-type Section = "Overview" | "Timeline" | "Documents" | "Discrepancy register" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
+type Section = "Overview" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
+type CaseStatus = "Planning" | "Active" | "On hold" | "Closed" | "Unknown";
+type CaseWorkspace = { label: string; jurisdiction: string; county: string; status: CaseStatus; openedDate: string; reviewDate: string; summary: string; sourceNote: string };
 type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
 type TimelineItem = { id: number; date: string; title: string; detail: string; category: string; status: RecordStatus; source: string; sourceDocumentId?: number | null };
 type DocumentItem = { id: number; title: string; type: string; date: string; status: string };
@@ -35,8 +37,11 @@ const initialParticipants: CaseParticipant[] = [
   { id: 103, displayName: "DEMO WORKER C", role: "Caseworker", relationshipToChild: "Assigned worker (example)", effectiveFrom: "2025-05-01", effectiveTo: "", sourceNote: "Synthetic example participant; not an agency record." },
 ];
 
+const initialCase: CaseWorkspace = { label: "Family Case — Demo", jurisdiction: "Washington", county: "Example County (fictional)", status: "Active", openedDate: "2025-04-01", reviewDate: "", summary: "Synthetic workspace to demonstrate case-centered organization. No real case information is represented.", sourceNote: "All values are fictional demo data; no agency record has been verified." };
+
 const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Overview", icon: LayoutDashboard, group: "WORKSPACE" },
+  { label: "Case workspace", icon: FolderOpen, group: "WORKSPACE" },
   { label: "Timeline", icon: Activity, group: "WORKSPACE" },
   { label: "Documents", icon: FolderOpen, group: "WORKSPACE" },
   { label: "Discrepancy register", icon: CircleHelp, group: "WORKSPACE" },
@@ -53,6 +58,9 @@ function statusClass(status: string) {
 
 function App() {
   const [section, setSection] = useState<Section>("Overview");
+  const [caseWorkspace, setCaseWorkspace] = useState<CaseWorkspace>(() => {
+    try { const saved = localStorage.getItem("famside-demo-case"); return saved ? { ...initialCase, ...JSON.parse(saved) as Partial<CaseWorkspace> } : initialCase; } catch { return initialCase; }
+  });
   const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
     try {
       const saved = localStorage.getItem("famside-demo-timeline");
@@ -82,6 +90,13 @@ function App() {
   const filteredTimeline = useMemo(() => timeline.filter((item) =>
     [item.title, item.detail, item.category, item.status, item.source].join(" ").toLowerCase().includes(query.toLowerCase())
   ).sort((a, b) => b.date.localeCompare(a.date)), [timeline, query]);
+
+  function saveCaseWorkspace(item: CaseWorkspace) {
+    setCaseWorkspace(item);
+    localStorage.setItem("famside-demo-case", JSON.stringify(item));
+    setNotice("Case workspace saved to this browser’s local demo storage.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
 
   function addTimeline(item: Omit<TimelineItem, "id">) {
     const next = [{ ...item, id: Date.now() }, ...timeline];
@@ -146,7 +161,7 @@ function App() {
         </div>
         <div className="case-switcher">
           <div className="case-avatar">FC</div>
-          <div className="case-switcher-copy"><strong>Family Case</strong><span>Washington · Demo workspace</span></div>
+          <div className="case-switcher-copy"><strong>{caseWorkspace.label}</strong><span>{caseWorkspace.jurisdiction} · Demo workspace</span></div>
           <ChevronDown size={16} className="muted-icon" />
         </div>
         <nav aria-label="Main navigation">
@@ -181,6 +196,8 @@ function App() {
         <div className="content">
           <div className="prototype-banner"><LockKeyhole size={16} /><span><strong>Prototype mode.</strong> All example records are fictional. Do not enter real child-welfare or confidential information.</span><button aria-label="Dismiss warning" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={15} /></button></div>
 
+          {section === "Case workspace" && <CaseWorkspaceView value={caseWorkspace} onSave={saveCaseWorkspace} participantCount={participants.length} eventCount={timeline.length} documentCount={documents.length} />}
+
           {section === "Overview" && <>
             <div className="page-heading"><div><div className="eyebrow">WASHINGTON · FAMILY-SIDE CASE ORGANIZATION</div><h1>Your case, organized.</h1><p>A clear workspace for records, events, relationships, and the questions still needing answers.</p></div><button className="primary-button" onClick={() => setShowAddEvent(true)}><Plus size={17} /> Add timeline entry</button></div>
             <div className="metric-grid">
@@ -212,7 +229,7 @@ function App() {
 
           {section === "People" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE PARTICIPANTS · RELATIONSHIP HISTORY</div><h1>People & relationships</h1><p>Track each person’s role in this case and the period it applies. A role is case-specific and may change over time.</p></div><button className="primary-button" onClick={() => setShowAddParticipant(true)}><Plus size={17} /> Add participant</button></div><div className="discrepancy-callout"><ShieldCheck size={17} /><span>Use fictional names only in this prototype. Record the source or basis for a role; do not treat an unverified label as an official finding.</span></div><div className="participant-grid">{participants.map((person) => <article className="participant-card" key={person.id}><div className="participant-card-heading"><div className="participant-avatar"><Users size={18} /></div><div><h2>{person.displayName}</h2><span>{person.role}</span></div></div><dl><div><dt>Relationship to child</dt><dd>{person.relationshipToChild || "Not specified"}</dd></div><div><dt>Role effective from</dt><dd>{person.effectiveFrom || "Unknown"}</dd></div><div><dt>Role effective to</dt><dd>{person.effectiveTo || "Current / not recorded"}</dd></div></dl>{person.sourceNote && <div className="participant-source"><strong>Source / basis note</strong><p>{person.sourceNote}</p></div>}</article>)}</div>{participants.length === 0 && <div className="empty-state"><Users size={22} /><strong>No participants added</strong><span>Add a synthetic participant to begin mapping case roles.</span></div>}<p className="participant-footnote">Prototype limitation: participants are stored in this browser only. Separate case membership, identity matching, permissions, and a durable role-change audit trail remain future work.</p></section>}
 
-          {section !== "Overview" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
+          {section !== "Overview" && section !== "Case workspace" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
 
           <footer className="app-footer"><span>FamSide · Independent open-source project</span><span><LockKeyhole size={13} /> Local browser demo storage · Not production-secure</span></footer>
         </div>
@@ -286,4 +303,21 @@ function AddParticipantModal({ onClose, onSave }: { onClose: () => void; onSave:
     onSave({ displayName: displayName.trim(), role, relationshipToChild: relationshipToChild.trim(), effectiveFrom, effectiveTo, sourceNote: sourceNote.trim() });
   }
   return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="participant-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE PARTICIPANT</div><h2 id="participant-modal-title">Add person / role</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. The role and relationship are recorded for this demo case, not as a verified agency determination.</div><form onSubmit={submit}><label>Display name or synthetic label<input required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="e.g. DEMO PARENT D" /></label><div className="form-grid"><label>Role in this case<select value={role} onChange={(e) => setRole(e.target.value as ParticipantRole)}>{["Child","Parent","Caregiver","Caseworker","Attorney","GAL/CASA","Service provider","Relative","Other"].map((value) => <option key={value}>{value}</option>)}</select></label><label>Relationship to child<input value={relationshipToChild} onChange={(e) => setRelationshipToChild(e.target.value)} placeholder="e.g. maternal aunt" /></label></div><div className="form-grid"><label>Role effective from<input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} /></label><label>Role effective to (optional)<input type="date" value={effectiveTo} onChange={(e) => setEffectiveTo(e.target.value)} /></label></div><label>Source / basis note<input required value={sourceNote} onChange={(e) => setSourceNote(e.target.value)} placeholder="e.g. Synthetic demo data; source not verified" /><span className="field-help">Explain where the role information comes from or explicitly say it is unverified.</span></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save participant</button></div></form></section></div>;
+}
+
+
+function CaseWorkspaceView({ value, onSave, participantCount, eventCount, documentCount }: { value: CaseWorkspace; onSave: (value: CaseWorkspace) => void; participantCount: number; eventCount: number; documentCount: number }) {
+  const [draft, setDraft] = useState<CaseWorkspace>(value);
+  const [dirty, setDirty] = useState(false);
+  function update<K extends keyof CaseWorkspace>(key: K, next: CaseWorkspace[K]) {
+    setDraft(current => ({ ...current, [key]: next }));
+    setDirty(true);
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!draft.label.trim() || !draft.jurisdiction.trim() || !draft.sourceNote.trim()) return;
+    onSave({ ...draft, label: draft.label.trim(), jurisdiction: draft.jurisdiction.trim(), county: draft.county.trim(), summary: draft.summary.trim(), sourceNote: draft.sourceNote.trim() });
+    setDirty(false);
+  }
+  return <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE FOUNDATION · DEMO WORKSPACE</div><h1>Case workspace</h1><p>Maintain the organizing record that future people, events, placements, services, and documents will belong to.</p></div><span className="review-status under-review">CASE RECORD</span></div><div className="discrepancy-callout"><ShieldCheck size={17} /><span>Use synthetic information only. This prototype does not create a secure case file, verify jurisdiction, or connect records to an agency system.</span></div><div className="case-summary-grid"><div className="case-summary-tile"><span>Participants</span><strong>{participantCount}</strong></div><div className="case-summary-tile"><span>Timeline entries</span><strong>{eventCount}</strong></div><div className="case-summary-tile"><span>Document inventory</span><strong>{documentCount}</strong></div></div><form className="case-form" onSubmit={submit}><div className="case-form-heading"><h2>Case details</h2><span>Required fields are marked by the form controls</span></div><label>Workspace label<input required value={draft.label} onChange={e => update("label", e.target.value)} placeholder="Synthetic case label" /></label><div className="form-grid"><label>Jurisdiction<input required value={draft.jurisdiction} onChange={e => update("jurisdiction", e.target.value)} placeholder="e.g. Washington" /></label><label>County / court location<input value={draft.county} onChange={e => update("county", e.target.value)} placeholder="Use a fictional label in demo mode" /></label></div><div className="form-grid"><label>Workspace status<select value={draft.status} onChange={e => update("status", e.target.value as CaseStatus)}>{["Planning","Active","On hold","Closed","Unknown"].map(v => <option key={v}>{v}</option>)}</select></label><label>Case opened / start date<input type="date" value={draft.openedDate} onChange={e => update("openedDate", e.target.value)} /></label></div><label>Next review date (optional)<input type="date" value={draft.reviewDate} onChange={e => update("reviewDate", e.target.value)} /><span className="field-help">A planning reminder only; this does not calculate court deadlines.</span></label><label>Workspace summary<textarea rows={3} value={draft.summary} onChange={e => update("summary", e.target.value)} placeholder="Neutral summary of the workspace purpose" /></label><label>Source / basis note<input required value={draft.sourceNote} onChange={e => update("sourceNote", e.target.value)} placeholder="Identify demo status or the basis for case metadata" /><span className="field-help">Keep the source/basis explicit. Do not enter real case numbers, names, or confidential facts in this prototype.</span></label><div className="case-form-footer"><span>{dirty ? "Unsaved changes" : "No unsaved changes"}</span><button type="submit" className="primary-button"><CheckCircle2 size={16} /> Save case details</button></div></form><p className="participant-footnote">Current limitation: this is a single local demo workspace. A production design needs explicit case IDs, participant membership links, validation, permissions, durable audit history, and secure storage.</p></section>;
 }
