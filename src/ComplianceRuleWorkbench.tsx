@@ -9,7 +9,44 @@ type RuleRecord = {
   verificationNote: string; testCase: string; status: RuleStatus; createdAt: string;
 };
 const STORE_KEY = "famside-demo-legal-rules";
-const seedRules: RuleRecord[] = [];
+const seedRules: RuleRecord[] = [
+  {
+    id: "WA-RCW-13.34.062-NOTICE", title: "Custody notice and rights — timing and content review", authorityType: "RCW statute",
+    citation: "RCW 13.34.062(1)-(2)", sourceUrl: "https://app.leg.wa.gov/rcw/default.aspx?cite=13.34.062",
+    effectiveFrom: "", effectiveTo: "", trigger: "A child is taken into custody under the circumstances described in RCW 13.34.062(1). Confirm the statutory trigger and responsible agency before applying.",
+    elements: "Check whether the record addresses: (1) notice of custody, reasons, and legal rights; (2) notice provided as soon as possible and no later than the statutory 24-hour limit; (3) understandable manner and relevant language/education/cultural considerations; (4) if initial notice was oral, reasonable efforts to provide written notice; (5) required receipt/court-file documentation where applicable.",
+    exceptions: "The statute contains conditions about when this section applies and separate provisions for other notice situations. Review the full current text and event-date version; do not apply this checklist without confirming the triggering custody circumstances.",
+    evidenceNeeded: "Custody date/time; when DCYF was notified if relevant; notice creation/sent/delivery records; contact notes; written notice; language/accessibility information if relevant; signed receipt or documented reason for missing signature; court-file copy.",
+    counterEvidence: "Dated call logs, email/text records, service notes, written notice, receipt, declaration/testimony, or other evidence that notice was given by a permitted method. Distinguish created, sent, delivered, and received.",
+    reviewer: "", verificationNote: "Seeded from the official RCW page on 2026-12-10. Verify historical text and effective date for the event, all subsections and applicability before marking Verified. This is a review checklist, not a conclusion that notice was required or omitted.",
+    testCase: "Synthetic test only: custody date is recorded but notice evidence is absent from the inventory. Expected result: Insufficient information / records to request, not a violation finding.",
+    status: "Needs verification", createdAt: "2026-12-10T00:00:00.000Z"
+  },
+  {
+    id: "WA-RCW-13.34.060-SHELTER-CARE", title: "Custody and continued shelter care — timing review", authorityType: "RCW statute",
+    citation: "RCW 13.34.060(1)", sourceUrl: "https://app.leg.wa.gov/rcw/default.aspx?cite=13.34.060",
+    effectiveFrom: "", effectiveTo: "", trigger: "A child is taken into custody under one of the statutory provisions identified in RCW 13.34.060. Confirm the applicable custody authority and time-of-custody evidence.",
+    elements: "Check whether the record identifies the custody date/time and whether a court order for continued shelter care was entered before the statutory 72-hour limit, excluding Saturdays, Sundays, and holidays, where the subsection applies.",
+    exceptions: "Confirm the precise custody authority, any applicable statutory amendments, court orders, and how excluded days are counted. This prototype does not calculate court deadlines or legal holidays.",
+    evidenceNeeded: "Custody order or legal basis; reliable custody timestamp; court docket; filed and signed shelter-care order; hearing record; official court calendar and applicable holiday calendar.",
+    counterEvidence: "A signed order entered within the applicable period, evidence of a different lawful custody basis, or reliable timestamps correcting the assumed start time.",
+    reviewer: "", verificationNote: "Seeded from the official RCW page on 2026-12-10. Verify event-date version and application of excluded Saturdays, Sundays, and holidays before marking Verified. No deadline calculation is performed.",
+    testCase: "Synthetic test only: custody date exists but time and order-entry timestamp are unknown. Expected result: Unknown / obtain docket and custody records.",
+    status: "Needs verification", createdAt: "2026-12-10T00:00:00.000Z"
+  },
+  {
+    id: "WA-RCW-13.34.065-SHELTER-HEARING", title: "Shelter-care hearing timing — removal event review", authorityType: "RCW statute",
+    citation: "RCW 13.34.065(1)(a)", sourceUrl: "https://app.leg.wa.gov/rcw/default.aspx?cite=13.34.065",
+    effectiveFrom: "", effectiveTo: "", trigger: "A child is removed, or a petitioner seeks removal, in circumstances covered by RCW 13.34.065. Check whether a later removal after an initial shelter-care hearing creates a separate hearing trigger.",
+    elements: "Check whether the hearing record and docket establish a shelter-care hearing within the statutory 72-hour period, excluding Saturdays, Sundays, and holidays; if a child is removed from care after an initial shelter-care hearing, separately review the additional-hearing requirement in the applicable statutory text.",
+    exceptions: "The provision includes defined procedures and related subsections. Confirm the specific facts, current and historical text, and all applicable subsections; do not infer a violation from a calendar entry alone.",
+    evidenceNeeded: "Custody/removal timestamp; initial and subsequent shelter-care hearing dates/times; filed petitions and orders; docket entries; continuance/request records; official court calendar and applicable holiday calendar.",
+    counterEvidence: "Hearing minutes, docket and signed orders showing a hearing within the applicable period, corrected removal timing, or records showing the cited subsection does not apply.",
+    reviewer: "", verificationNote: "Seeded from the official RCW page on 2026-12-10. Verify historical text and all conditions/exceptions for the event date. Prototype does not calculate the statutory period.",
+    testCase: "Synthetic test only: an entry lists a hearing date but does not establish custody time, whether weekends/holidays are excluded, or whether an order was entered. Expected result: Insufficient information.",
+    status: "Needs verification", createdAt: "2026-12-10T00:00:00.000Z"
+  }
+];
 const statuses: RuleStatus[] = ["Draft", "Needs verification", "Verified", "Active", "Superseded"];
 
 export default function ComplianceRuleWorkbench() {
