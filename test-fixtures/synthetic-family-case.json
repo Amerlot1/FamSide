@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "fixtureType": "synthetic-family-case",
   "syntheticOnly": true,
   "warning": "All names, dates, documents, events, and statements are fictional. This fixture is for UX and data-flow testing only. It is not legal advice, a real case record, or a statement of Washington law.",
@@ -65,7 +65,8 @@
       "documentDate": "2025-04-01",
       "receivedAt": "2025-04-03T10:15:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Contains an intake summary; the reporter's identity is not displayed in this family view."
+      "notes": "Contains an intake summary; the reporter's identity is not displayed in this family view.",
+      "synthetic": true
     },
     {
       "id": "DOC-002",
@@ -74,7 +75,8 @@
       "documentDate": "2025-04-02",
       "receivedAt": "2025-04-03T10:18:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Records a screening decision. The fixture does not determine whether the decision was legally correct."
+      "notes": "Records a screening decision. The fixture does not determine whether the decision was legally correct.",
+      "synthetic": true
     },
     {
       "id": "DOC-003",
@@ -83,7 +85,8 @@
       "documentDate": "2025-04-04",
       "receivedAt": "2025-04-04T19:30:00-07:00",
       "sourceStatus": "Reported by someone",
-      "notes": "Written by Jordan Example; represents that person's account."
+      "notes": "Written by Jordan Example; represents that person's account.",
+      "synthetic": true
     },
     {
       "id": "DOC-004",
@@ -92,7 +95,8 @@
       "documentDate": "2025-04-07",
       "receivedAt": "2025-04-09T09:00:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Summary of topics recorded as discussed; not proof that all participants agreed."
+      "notes": "Summary of topics recorded as discussed; not proof that all participants agreed.",
+      "synthetic": true
     },
     {
       "id": "DOC-005",
@@ -101,7 +105,8 @@
       "documentDate": "2025-04-08",
       "receivedAt": "2025-04-08T16:45:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Confirms a placement date in this fictional case."
+      "notes": "Confirms a placement date in this fictional case.",
+      "synthetic": true
     },
     {
       "id": "DOC-006",
@@ -110,7 +115,8 @@
       "documentDate": "2025-04-15",
       "receivedAt": "2025-04-17T11:00:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Summarizes attendance for a limited date range; does not establish the reason for each absence."
+      "notes": "Summarizes attendance for a limited date range; does not establish the reason for each absence.",
+      "synthetic": true
     },
     {
       "id": "DOC-007",
@@ -119,7 +125,8 @@
       "documentDate": "2025-04-18",
       "receivedAt": "2025-04-21T13:10:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "A referral is not evidence that a service was started or completed."
+      "notes": "A referral is not evidence that a service was started or completed.",
+      "synthetic": true
     },
     {
       "id": "DOC-008",
@@ -128,7 +135,8 @@
       "documentDate": "2025-05-02",
       "receivedAt": "2025-05-05T15:00:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Contains two entries with inconsistent descriptions of one scheduled contact."
+      "notes": "Contains two entries with inconsistent descriptions of one scheduled contact.",
+      "synthetic": true
     },
     {
       "id": "DOC-009",
@@ -137,7 +145,8 @@
       "documentDate": "2025-05-12",
       "receivedAt": "2025-05-13T08:45:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "The minute entry records a hearing date and listed outcomes. The fixture does not contain a signed order."
+      "notes": "The minute entry records a hearing date and listed outcomes. The fixture does not contain a signed order.",
+      "synthetic": true
     },
     {
       "id": "DOC-010",
@@ -146,7 +155,21 @@
       "documentDate": "2025-05-20",
       "receivedAt": "2025-05-20T17:00:00-07:00",
       "sourceStatus": "Documented",
-      "notes": "Tracks a fictional request and a partial delivery; it does not prove the production is complete."
+      "notes": "Tracks a fictional request and a partial delivery; it does not prove the production is complete.",
+      "synthetic": true
+    },
+    {
+      "id": "DOC-011",
+      "synthetic": true,
+      "title": "Amended placement confirmation — version 2 (fictional)",
+      "documentType": "Agency record",
+      "documentDate": "2025-04-22",
+      "receivedAt": "2025-04-23T10:00:00-07:00",
+      "sourceStatus": "Documented",
+      "versionNumber": 2,
+      "supersedesDocumentId": "DOC-005",
+      "originalVersionPreserved": true,
+      "notes": "Amends the fictional placement end date. Version 1 remains preserved; do not overwrite the original."
     }
   ],
   "intakes": [
@@ -168,7 +191,10 @@
           "pinpoint": "Page 1, heading 'Intake summary'",
           "relation": "supports"
         }
-      ]
+      ],
+      "synthetic": true,
+      "enteredAt": "2025-04-03T10:12:00-07:00",
+      "documentDate": "2025-04-01"
     }
   ],
   "concerns": [
@@ -181,7 +207,8 @@
           "documentId": "DOC-001",
           "pinpoint": "Page 1"
         }
-      ]
+      ],
+      "synthetic": true
     },
     {
       "id": "CON-002",
@@ -192,7 +219,8 @@
           "documentId": "DOC-001",
           "pinpoint": "Page 2"
         }
-      ]
+      ],
+      "synthetic": true
     }
   ],
   "screeningDecisions": [
@@ -206,7 +234,8 @@
           "documentId": "DOC-002",
           "pinpoint": "Page 1"
         }
-      ]
+      ],
+      "synthetic": true
     }
   ],
   "timeline": [
@@ -221,7 +250,9 @@
           "documentId": "DOC-001",
           "pinpoint": "Page 1"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "received"
     },
     {
       "id": "EV-002",
@@ -234,7 +265,9 @@
           "documentId": "DOC-002",
           "pinpoint": "Page 1"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "decided"
     },
     {
       "id": "EV-003",
@@ -247,7 +280,9 @@
           "documentId": "DOC-003",
           "pinpoint": "Paragraph 2"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-004",
@@ -260,7 +295,9 @@
           "documentId": "DOC-004",
           "pinpoint": "Pages 1–2"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-005",
@@ -273,7 +310,9 @@
           "documentId": "DOC-005",
           "pinpoint": "Page 1"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-006",
@@ -286,7 +325,9 @@
           "documentId": "DOC-003",
           "pinpoint": "Paragraph 4"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-007",
@@ -299,7 +340,9 @@
           "documentId": "DOC-006",
           "pinpoint": "Attendance range"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-008",
@@ -312,7 +355,9 @@
           "documentId": "DOC-007",
           "pinpoint": "Page 1"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-009",
@@ -325,7 +370,9 @@
           "documentId": "DOC-003",
           "pinpoint": "Paragraph 5"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-010",
@@ -338,7 +385,9 @@
           "documentId": "DOC-008",
           "pinpoint": "Entry A"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-011",
@@ -351,7 +400,9 @@
           "documentId": "DOC-008",
           "pinpoint": "Entry B"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-012",
@@ -364,7 +415,9 @@
           "documentId": "DOC-008",
           "pinpoint": "Entries A–B"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-013",
@@ -377,7 +430,9 @@
           "documentId": "DOC-009",
           "pinpoint": "Full entry"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-014",
@@ -390,7 +445,9 @@
           "documentId": "DOC-010",
           "pinpoint": "Request log"
         }
-      ]
+      ],
+      "synthetic": true,
+      "dateType": "entered"
     },
     {
       "id": "EV-015",
@@ -402,6 +459,48 @@
         {
           "documentId": "DOC-010",
           "pinpoint": "Delivery log"
+        }
+      ],
+      "synthetic": true,
+      "dateType": "entered"
+    },
+    {
+      "id": "EV-016",
+      "synthetic": true,
+      "date": "2025-04-21",
+      "dateType": "entered",
+      "title": "Second placement begins",
+      "detail": "The fictional placement record indicates a second placement began on this date; see the amended version and its preserved original.",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-011",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "EV-017",
+      "synthetic": true,
+      "date": "2025-04-24",
+      "dateType": "entered",
+      "title": "Family reports a phone conversation",
+      "detail": "Jordan reports a conversation about the next visit. No supporting document is included in this fixture.",
+      "status": "Family-reported",
+      "sourceRefs": []
+    },
+    {
+      "id": "EV-018",
+      "synthetic": true,
+      "date": "",
+      "dateType": "unknown",
+      "title": "Whether delivery was completed is unknown",
+      "detail": "The notice says it was sent, but this fixture contains no proof of delivery. This is a no-record-found condition, not proof delivery did not occur.",
+      "status": "Unknown",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-002",
+          "pinpoint": "Page 1"
         }
       ]
     }
@@ -429,7 +528,8 @@
         "Any amended log or clarification from the record author"
       ],
       "preliminaryStatus": "Disputed",
-      "doNotInfer": "Do not infer which entry is correct solely from order or wording."
+      "doNotInfer": "Do not infer which entry is correct solely from order or wording.",
+      "synthetic": true
     },
     {
       "id": "DISC-002",
@@ -448,7 +548,8 @@
         "Relevant email, text, call log, or contact note, if one exists"
       ],
       "preliminaryStatus": "Not known yet",
-      "doNotInfer": "Absence from this fixture does not prove that no notice was sent."
+      "doNotInfer": "Absence from this fixture does not prove that no notice was sent.",
+      "synthetic": true
     },
     {
       "id": "DISC-003",
@@ -468,7 +569,69 @@
         "Production index or written response identifying withheld or unavailable items"
       ],
       "preliminaryStatus": "Not known yet",
-      "doNotInfer": "A partial delivery log alone does not establish that the custodian failed to produce a record."
+      "doNotInfer": "A partial delivery log alone does not establish that the custodian failed to produce a record.",
+      "synthetic": true
+    },
+    {
+      "id": "DISC-004",
+      "synthetic": true,
+      "title": "Two documents list different meeting dates",
+      "question": "Was the meeting on April 7 or April 9?",
+      "status": "Open",
+      "summary": "DOC-004 is dated April 7; a second record describes April 9.",
+      "supportingSourceRefs": [
+        {
+          "documentId": "DOC-004",
+          "pinpoint": "Header"
+        }
+      ],
+      "conflictingSourceRefs": [
+        {
+          "documentId": "DOC-011",
+          "pinpoint": "Amended page 1"
+        }
+      ],
+      "missingEvidence": [
+        "Clarification or a meeting record identifying the event date"
+      ],
+      "preliminaryStatus": "Disputed",
+      "doNotInfer": "Do not silently select one date."
+    },
+    {
+      "id": "DISC-005",
+      "synthetic": true,
+      "title": "Notice sent, delivery unconfirmed",
+      "question": "Was the notice delivered?",
+      "status": "Needs records",
+      "summary": "A notice says it was sent, but proof of delivery is not present in this fixture.",
+      "supportingSourceRefs": [
+        {
+          "documentId": "DOC-002",
+          "pinpoint": "Page 1"
+        }
+      ],
+      "conflictingSourceRefs": [],
+      "missingEvidence": [
+        "Delivery receipt, service log, or other delivery evidence if it exists"
+      ],
+      "preliminaryStatus": "Not known yet",
+      "evidenceStatus": "no_record_found",
+      "doNotInfer": "No proof in this fixture does not mean delivery never happened."
+    },
+    {
+      "id": "DISC-006",
+      "synthetic": true,
+      "title": "Family-reported conversation has no supporting document",
+      "question": "Is there a record of the reported phone conversation?",
+      "status": "Needs records",
+      "summary": "The event is reported by a family member; no supporting document is included.",
+      "supportingSourceRefs": [],
+      "conflictingSourceRefs": [],
+      "missingEvidence": [
+        "Call log, message, contact note, or witness account if available"
+      ],
+      "preliminaryStatus": "Reported by someone",
+      "doNotInfer": "Do not treat the lack of a document as proof the conversation did not happen."
     }
   ],
   "familyViewExamples": [
@@ -504,15 +667,140 @@
     }
   ],
   "uxAcceptanceChecks": [
-    "Every family-view statement has at least one source reference or is explicitly marked as user-entered guidance.",
-    "Opening a source reference shows the original wording and pinpoint without replacing it with a paraphrase.",
-    "A missing record is described as missing from the available set, not proof the event did not happen.",
-    "Conflicting entries display both sources and the status 'Disputed'.",
-    "Plain-language explanations have a status: written by FamSide, reviewed, or needs review.",
-    "Reporter identity is not shown when reportingSourceVisible is false.",
-    "Legal authority labels distinguish law, agency policy, and general guidance.",
-    "Deadline labels identify whether a date comes from a court order, verified legal rule, unverified policy, or user entry.",
-    "A feedback action can log that an explanation seems wrong without editing the source record.",
-    "The standing notice says FamSide is not legal advice and does not access FamLink."
+    "Every non-unknown Statement has at least one reachable sourceRef; the validator rejects any violation.",
+    "Every record object has synthetic: true.",
+    "Each of the three planted discrepancies is visible with both source references where they exist; do not invent a second source when none exists.",
+    "An unknown statement may have no source reference and must be labelled unknown.",
+    "Removing an Explanation does not change Statement text or status.",
+    "Disputed statements expose all linked source versions without selecting a winner.",
+    "Explanation text containing review-flag phrases is flagged for human review, not automatically rejected as false.",
+    "Timeline date labels distinguish received, decided, entered, and unknown.",
+    "Document version 1 remains preserved when version 2 is added.",
+    "Keyboard navigation, screen-reader labels, and non-color status indicators are checked manually."
+  ],
+  "synthetic": true,
+  "placements": [
+    {
+      "id": "PLC-001",
+      "synthetic": true,
+      "placementType": "relative home (fictional)",
+      "startDate": "2025-04-08",
+      "endDate": "2025-04-21",
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-005",
+          "pinpoint": "Page 1"
+        }
+      ]
+    },
+    {
+      "id": "PLC-002",
+      "synthetic": true,
+      "placementType": "licensed foster home (fictional)",
+      "startDate": "2025-04-21",
+      "endDate": null,
+      "status": "Documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-005",
+          "pinpoint": "Amended page 1"
+        }
+      ]
+    }
+  ],
+  "versionHistory": [
+    {
+      "id": "VER-001",
+      "synthetic": true,
+      "recordId": "DOC-005",
+      "versionNumber": 1,
+      "createdAt": "2025-04-08T16:45:00-07:00",
+      "status": "preserved",
+      "supersededBy": "DOC-011"
+    },
+    {
+      "id": "VER-002",
+      "synthetic": true,
+      "recordId": "DOC-011",
+      "versionNumber": 2,
+      "createdAt": "2025-04-23T10:00:00-07:00",
+      "status": "current",
+      "supersedes": "DOC-005"
+    }
+  ],
+  "statements": [
+    {
+      "id": "ST-001",
+      "synthetic": true,
+      "text": "The meeting summary is dated April 7, 2025.",
+      "status": "documented",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-004",
+          "pinpoint": "Header"
+        }
+      ],
+      "discrepancyIds": [
+        "DISC-004"
+      ]
+    },
+    {
+      "id": "ST-002",
+      "synthetic": true,
+      "text": "The placement planning meeting occurred on April 9, 2025, according to the second document.",
+      "status": "disputed",
+      "sourceRefs": [
+        {
+          "documentId": "DOC-011",
+          "pinpoint": "Amended page 1"
+        },
+        {
+          "documentId": "DOC-004",
+          "pinpoint": "Header"
+        }
+      ],
+      "discrepancyIds": [
+        "DISC-004"
+      ]
+    },
+    {
+      "id": "ST-003",
+      "synthetic": true,
+      "text": "Jordan reports a phone conversation on April 24.",
+      "status": "reported",
+      "sourceRefs": [],
+      "discrepancyIds": [
+        "DISC-006"
+      ]
+    },
+    {
+      "id": "ST-004",
+      "synthetic": true,
+      "text": "The available fixture does not establish whether the notice was delivered.",
+      "status": "unknown",
+      "sourceRefs": [],
+      "discrepancyIds": [
+        "DISC-005"
+      ]
+    }
+  ],
+  "explanations": [
+    {
+      "id": "EXP-001",
+      "synthetic": true,
+      "statementId": "ST-001",
+      "plainText": "Two records give different dates for the meeting. Open both source records to compare their wording.",
+      "kind": "what_record_does_not_show",
+      "reviewState": "draft"
+    },
+    {
+      "id": "EXP-002",
+      "synthetic": true,
+      "statementId": "ST-004",
+      "plainText": "The notice says it was sent, but the available records do not include proof of delivery. That does not establish whether delivery occurred.",
+      "kind": "what_record_does_not_show",
+      "reviewState": "draft"
+    }
   ]
 }
