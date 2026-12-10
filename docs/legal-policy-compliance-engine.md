@@ -1,6 +1,6 @@
 # Legal and Policy Compliance Engine
 
-**Status:** First implementation phase: searchable authority catalog. Automated rule evaluation is not active.
+**Status:** Searchable authority catalog, rule registry, and human-entered evidence review register are implemented in the prototype. Automated rule evaluation is not active.
 
 ## Purpose
 
@@ -91,7 +91,7 @@ These are seed references, not a complete or lawyer-verified corpus. Official so
 2. **Provision-level records** — add exact RCW/WAC sections and policy paragraphs, historical versions, and verified effective dates.
 3. **Rule authoring** — create testable elements, conditions, exceptions, and event triggers linked to pinpoint citations.
 4. **Evidence mapping** — connect timeline events, assertions, source documents, source passages, and case facts.
-5. **Review findings** — generate traceable flags, evidence gaps, counterevidence, and review status.
+5. **Review findings** — human-entered evidence review records now link a rule to optional timeline and document inventory references, source pinpoint notes, supporting facts, counterevidence, missing evidence, and reviewer notes. Unverified rules are forced to “Requires legal review.” This is not automated rule evaluation.
 6. **Change monitoring and QA** — verify source updates, preserve prior versions, test known scenarios, and require human approval before rule activation.
 
 ## Privacy and safety
