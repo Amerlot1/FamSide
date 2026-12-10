@@ -9,8 +9,11 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [ ] Establish contribution expectations and decision log
 - [ ] Create synthetic example data and a data dictionary
 - [ ] Define a threat model and sensitive-data handling requirements
+- [x] Document FamLink-informed workflow coverage and recommended implementation order (`docs/famlink-informed-workflow-map.md`; design target, not verified internal FamLink parity)
 
 ## Phase 1 — Minimum useful workspace
+
+**Implementation order:** establish case and participant boundaries first, then people/relationships, then connect events, assertions, and sources. Build service/placement and court/coordination workflows on that shared foundation. A navigation placeholder does not count as a completed module.
 - [x] Responsive application shell and accessible navigation (initial prototype)
 - [ ] Case workspace and case details
 - [ ] People, roles, and family relationships
