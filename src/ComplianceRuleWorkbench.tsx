@@ -1,0 +1,83 @@
+import { useMemo, useState, type FormEvent } from "react";
+import { AlertCircle, CheckCircle2, ClipboardCheck, Download, Plus, Scale, ShieldCheck, X } from "lucide-react";
+
+type RuleStatus = "Draft" | "Needs verification" | "Verified" | "Active" | "Superseded";
+type RuleRecord = {
+  id: string; title: string; authorityType: string; citation: string; sourceUrl: string;
+  effectiveFrom: string; effectiveTo: string; trigger: string; elements: string;
+  exceptions: string; evidenceNeeded: string; counterEvidence: string; reviewer: string;
+  verificationNote: string; testCase: string; status: RuleStatus; createdAt: string;
+};
+const STORE_KEY = "famside-demo-legal-rules";
+const seedRules: RuleRecord[] = [];
+const statuses: RuleStatus[] = ["Draft", "Needs verification", "Verified", "Active", "Superseded"];
+
+export default function ComplianceRuleWorkbench() {
+  const [rules, setRules] = useState<RuleRecord[]>(() => {
+    try { const saved = localStorage.getItem(STORE_KEY); return saved ? JSON.parse(saved) as RuleRecord[] : seedRules; } catch { return seedRules; }
+  });
+  const [showAdd, setShowAdd] = useState(false);
+  const [filter, setFilter] = useState("All statuses");
+  const [notice, setNotice] = useState("");
+  const filtered = useMemo(() => rules.filter(r => filter === "All statuses" || r.status === filter), [rules, filter]);
+  function persist(next: RuleRecord[]) { setRules(next); localStorage.setItem(STORE_KEY, JSON.stringify(next)); }
+  function saveRule(rule: RuleRecord) { persist([rule, ...rules]); setShowAdd(false); setNotice("Draft rule saved locally."); }
+  function updateStatus(rule: RuleRecord, next: RuleStatus) {
+    if (next === "Active" && (!rule.citation.trim() || !rule.sourceUrl.trim() || !rule.effectiveFrom || !rule.trigger.trim() || !rule.elements.trim() || !rule.evidenceNeeded.trim() || !rule.reviewer.trim() || !rule.verificationNote.trim() || !rule.testCase.trim())) {
+      setNotice("Cannot activate: add the exact citation, official source, effective date, trigger, elements, evidence requirements, reviewer, verification note, and test case."); return;
+    }
+    if (next === "Active" && rule.status !== "Verified") {
+      setNotice("A rule must first be marked Verified. Review the authority and test case before activation."); return;
+    }
+    persist(rules.map(r => r.id === rule.id ? { ...r, status: next } : r));
+    setNotice(next === "Active" ? "Rule activated for future review workflows; this does not establish a violation." : "Rule status updated.");
+  }
+  function exportRules() {
+    const bundle = { schemaVersion: "1.0.0", application: "FamSide", exportType: "legal-rule-registry", exportedAt: new Date().toISOString(), rules, limitations: ["Registry is a working draft; legal review is required.", "Active status does not itself make automated findings or establish a violation.", "Verify exact authority text, effective version, applicability, exceptions, and test cases."] };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "famside-legal-rule-registry.json"; a.click(); URL.revokeObjectURL(url);
+  }
+  return <section className="panel full-panel compliance-workbench">
+    <div className="page-heading compact"><div><div className="eyebrow">LEGAL RULES · VERSIONED REQUIREMENTS</div><h1>Compliance rule workbench</h1><p>Turn verified legal provisions into explicit, reviewable rules before connecting them to case evidence.</p></div><button className="primary-button" onClick={() => setShowAdd(true)}><Plus size={16} /> Add rule</button></div>
+    <div className="discrepancy-callout"><ShieldCheck size={17} /><span>Rules start as drafts. FamSide must not invent legal duties or automatically declare violations. Every active rule needs an exact citation, applicable date, documented review, and test case.</span></div>
+    <div className="compliance-metrics"><div><span>Total rules</span><strong>{rules.length}</strong></div><div><span>Draft / unverified</span><strong>{rules.filter(r => r.status === "Draft" || r.status === "Needs verification").length}</strong></div><div><span>Verified</span><strong>{rules.filter(r => r.status === "Verified").length}</strong></div><div><span>Active</span><strong>{rules.filter(r => r.status === "Active").length}</strong></div></div>
+    <div className="compliance-toolbar"><label>Filter rules<select value={filter} onChange={e => setFilter(e.target.value)}>{["All statuses", ...statuses].map(s => <option key={s}>{s}</option>)}</select></label><button className="secondary-button" onClick={exportRules}><Download size={15} /> Export rule registry</button></div>
+    {notice && <div className="rule-notice" role="status"><AlertCircle size={15} />{notice}<button onClick={() => setNotice("")} aria-label="Dismiss"><X size={14} /></button></div>}
+    {filtered.length ? <div className="rule-card-list">{filtered.map(rule => <article className="rule-card" key={rule.id}>
+      <div className="rule-card-top"><div><span className="issue-id">{rule.id}</span><h2>{rule.title}</h2></div><span className={`review-status ${rule.status.toLowerCase().replace(/ /g, "-")}`}>{rule.status}</span></div>
+      <p className="rule-citation"><Scale size={14} />{rule.citation} · {rule.authorityType}</p>
+      {rule.sourceUrl && <a className="rule-source-link" href={rule.sourceUrl} target="_blank" rel="noreferrer">Open authority source</a>}
+      <div className="rule-fields"><div><strong>Trigger</strong><p>{rule.trigger || "Not defined"}</p></div><div><strong>Elements to test</strong><p>{rule.elements || "Not defined"}</p></div><div><strong>Evidence needed</strong><p>{rule.evidenceNeeded || "Not defined"}</p></div><div><strong>Exceptions / limits</strong><p>{rule.exceptions || "Not specified — must be researched"}</p></div><div><strong>Counterevidence to consider</strong><p>{rule.counterEvidence || "Not defined"}</p></div><div><strong>Applicable dates</strong><p>{rule.effectiveFrom || "Unknown"} to {rule.effectiveTo || "open / not specified"}</p></div></div>
+      {rule.verificationNote && <div className="rule-review-note"><strong>Verification notes</strong><p>{rule.verificationNote}</p><small>Reviewer: {rule.reviewer || "Not recorded"}</small></div>}
+      {rule.testCase && <div className="rule-review-note"><strong>Test case</strong><p>{rule.testCase}</p></div>}
+      <div className="rule-status-controls"><label>Rule status<select value={rule.status} onChange={e => updateStatus(rule, e.target.value as RuleStatus)}>{statuses.map(s => <option key={s}>{s}</option>)}</select></label><span><ClipboardCheck size={14} /> Status changes are recorded locally only; durable audit history is not implemented.</span></div>
+    </article>)}</div> : <div className="empty-state"><ClipboardCheck size={23} /><strong>No rule records yet</strong><span>Start with a specific RCW/WAC section or DCYF policy paragraph. Capture the exact citation, effective version, elements, exceptions, and evidence needed. Do not activate a rule until verified.</span><button className="primary-button" onClick={() => setShowAdd(true)}><Plus size={15} /> Create first draft rule</button></div>}
+    <div className="legal-engine-next"><h2>Next implementation step</h2><ol><li>Verify exact statutory/regulatory text and historical effective dates.</li><li>Write a test case for both a possible compliance concern and a compliant scenario.</li><li>Map each element to source-linked timeline events or document passages.</li><li>Generate review flags with supporting evidence, counterevidence, and unknowns.</li></ol><p><strong>Current capability:</strong> This workbench stores and validates rule metadata. It does not yet evaluate case records or determine legal compliance.</p></div>
+    {showAdd && <AddRuleModal onClose={() => setShowAdd(false)} onSave={saveRule} />}
+  </section>;
+}
+
+function AddRuleModal({ onClose, onSave }: { onClose: () => void; onSave: (r: RuleRecord) => void }) {
+  const [title, setTitle] = useState(""); const [authorityType, setAuthorityType] = useState("RCW statute");
+  const [citation, setCitation] = useState(""); const [sourceUrl, setSourceUrl] = useState("");
+  const [effectiveFrom, setEffectiveFrom] = useState(""); const [effectiveTo, setEffectiveTo] = useState("");
+  const [trigger, setTrigger] = useState(""); const [elements, setElements] = useState("");
+  const [exceptions, setExceptions] = useState(""); const [evidenceNeeded, setEvidenceNeeded] = useState("");
+  const [counterEvidence, setCounterEvidence] = useState(""); const [reviewer, setReviewer] = useState("");
+  const [verificationNote, setVerificationNote] = useState(""); const [testCase, setTestCase] = useState("");
+  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || !citation.trim()) return; onSave({ id: "RULE-" + Date.now().toString(36).toUpperCase(), title: title.trim(), authorityType, citation: citation.trim(), sourceUrl: sourceUrl.trim(), effectiveFrom, effectiveTo, trigger: trigger.trim(), elements: elements.trim(), exceptions: exceptions.trim(), evidenceNeeded: evidenceNeeded.trim(), counterEvidence: counterEvidence.trim(), reviewer: reviewer.trim(), verificationNote: verificationNote.trim(), testCase: testCase.trim(), status: "Draft", createdAt: new Date().toISOString() }); }
+  return <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}><section className="modal rule-modal" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title"><div className="modal-heading"><div><div className="eyebrow">RULE AUTHORING</div><h2 id="rule-modal-title">Create draft legal rule</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />This creates a draft only. Verify exact authority text, applicability, effective dates, and exceptions before use.</div><form onSubmit={submit}>
+    <label>Rule title<input required value={title} onChange={e => setTitle(e.target.value)} placeholder="Neutral name for the requirement to test" /></label>
+    <div className="form-grid"><label>Authority class<select value={authorityType} onChange={e => setAuthorityType(e.target.value)}>{["RCW statute","WAC regulation","DCYF policy","Court rule","Court order","Federal law / regulation","Nonbinding guidance"].map(s => <option key={s}>{s}</option>)}</select></label><label>Exact citation / pinpoint<input required value={citation} onChange={e => setCitation(e.target.value)} placeholder="e.g. RCW 13.34.__ / WAC 110-__-___, subsection" /></label></div>
+    <label>Official source URL<input type="url" value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder="https://..." /></label>
+    <div className="form-grid"><label>Effective from<input type="date" value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} /></label><label>Effective to (if superseded)<input type="date" value={effectiveTo} onChange={e => setEffectiveTo(e.target.value)} /></label></div>
+    <label>Trigger / when this rule applies<textarea rows={2} value={trigger} onChange={e => setTrigger(e.target.value)} placeholder="Event or conditions that make this provision relevant" /></label>
+    <label>Required elements to test<textarea rows={3} value={elements} onChange={e => setElements(e.target.value)} placeholder="List each element separately; quote or paraphrase only after checking the source" /></label>
+    <label>Exceptions, prerequisites, and limits<textarea rows={2} value={exceptions} onChange={e => setExceptions(e.target.value)} placeholder="Exceptions or conditions that may make the rule inapplicable" /></label>
+    <label>Evidence needed<textarea rows={2} value={evidenceNeeded} onChange={e => setEvidenceNeeded(e.target.value)} placeholder="Documents, event dates, service/notice records, or other facts needed to test each element" /></label>
+    <label>Counterevidence / compliance indicators<textarea rows={2} value={counterEvidence} onChange={e => setCounterEvidence(e.target.value)} placeholder="Evidence that could show the requirement was met or the rule does not apply" /></label>
+    <label>Verification notes<textarea rows={2} value={verificationNote} onChange={e => setVerificationNote(e.target.value)} placeholder="Exact source version, effective date verification, applicability review, and limitations" /></label>
+    <div className="form-grid"><label>Reviewer<input value={reviewer} onChange={e => setReviewer(e.target.value)} placeholder="Reviewer / review role" /></label><label>Test case<textarea rows={2} value={testCase} onChange={e => setTestCase(e.target.value)} placeholder="Expected outcome for a synthetic example" /></label></div>
+    <div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="primary-button"><Plus size={15} /> Save draft rule</button></div>
+  </form></section></div>;
+}
