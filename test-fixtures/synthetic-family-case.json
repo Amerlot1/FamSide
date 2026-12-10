@@ -170,6 +170,16 @@
       "supersedesDocumentId": "DOC-005",
       "originalVersionPreserved": true,
       "notes": "Amends the fictional placement end date. Version 1 remains preserved; do not overwrite the original."
+    },
+    {
+      "id": "DOC-012",
+      "synthetic": true,
+      "title": "Meeting date confirmation (fictional)",
+      "documentType": "Meeting record",
+      "documentDate": "2025-04-09",
+      "receivedAt": "2025-04-10T09:30:00-07:00",
+      "sourceStatus": "Documented",
+      "notes": "A separate fictional record lists April 9 as the placement planning meeting date. This conflicts with the April 7 date shown in DOC-004; neither date is silently preferred."
     }
   ],
   "intakes": [
@@ -587,8 +597,8 @@
       ],
       "conflictingSourceRefs": [
         {
-          "documentId": "DOC-011",
-          "pinpoint": "Amended page 1"
+          "documentId": "DOC-012",
+          "pinpoint": "Meeting date field"
         }
       ],
       "missingEvidence": [
@@ -752,8 +762,8 @@
       "status": "disputed",
       "sourceRefs": [
         {
-          "documentId": "DOC-011",
-          "pinpoint": "Amended page 1"
+          "documentId": "DOC-012",
+          "pinpoint": "Meeting date field"
         },
         {
           "documentId": "DOC-004",
