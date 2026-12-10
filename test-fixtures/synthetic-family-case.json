@@ -769,7 +769,13 @@
       "synthetic": true,
       "text": "Jordan reports a phone conversation on April 24.",
       "status": "reported",
-      "sourceRefs": [],
+      "sourceRefs": [
+        {
+          "sourceType": "family_report",
+          "sourceId": "FAM-REPORT-001",
+          "pinpoint": "Family-entered report; no supporting document attached"
+        }
+      ],
       "discrepancyIds": [
         "DISC-006"
       ]
@@ -801,6 +807,16 @@
       "plainText": "The notice says it was sent, but the available records do not include proof of delivery. That does not establish whether delivery occurred.",
       "kind": "what_record_does_not_show",
       "reviewState": "draft"
+    }
+  ],
+  "sourceRecords": [
+    {
+      "id": "FAM-REPORT-001",
+      "synthetic": true,
+      "sourceType": "family_report",
+      "title": "Family-entered report of phone conversation",
+      "documentAttached": false,
+      "notes": "This source records who reported the event; it is not independent corroboration."
     }
   ]
 }
