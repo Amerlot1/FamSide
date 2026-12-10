@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, FileText, HelpCircle, MessageSquareText, ShieldCheck } from "lucide-react";
 import fixture from "../test-fixtures/synthetic-family-case.json";
 
@@ -10,7 +10,7 @@ type FixtureShape = {
   documents: Array<{ id: string; title: string; documentType: string; documentDate: string; notes: string; versionNumber?: number; originalVersionPreserved?: boolean }>;
   sourceRecords: Array<{ id: string; title: string; sourceType?: string; notes?: string }>;
   statements: Statement[];
-  explanations: Array<{ id: string; statementId: string; plainLanguage?: string; text?: string; reviewStatus?: string; kind?: string }>;
+  explanations: Array<{ id: string; statementId: string; plainLanguage?: string; text?: string; reviewState?: string; kind?: string }>;
   timeline: Array<{ id: string; date: string; dateType: string; title: string; detail: string; status: string; sourceRefs: SourceRef[] }>;
   discrepancies: Array<{ id: string; title: string; question: string; status: string; summary: string; supportingSourceRefs: SourceRef[]; conflictingSourceRefs: SourceRef[]; missingEvidence: string[]; doNotInfer: string }>;
 };
@@ -35,7 +35,6 @@ export default function FamilyEvidenceView() {
   const [expanded, setExpanded] = useState<string[]>(["ST-001"]);
   const [tab, setTab] = useState<"statements" | "timeline" | "questions">("statements");
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
-  const statementById = useMemo(() => new Map(data.statements.map(item => [item.id, item])), []);
   const selectedDoc = data.documents.find(item => item.id === selectedSource);
   const selectedReport = data.sourceRecords.find(item => item.id === selectedSource);
   const toggle = (id: string) => setExpanded(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
@@ -59,7 +58,7 @@ export default function FamilyEvidenceView() {
         {isOpen && <div className="family-statement-details">
           <h3>Source references</h3>
           {statement.sourceRefs.length ? statement.sourceRefs.map((ref, i) => <button className="family-source-link" key={i} onClick={() => setSelectedSource(ref.documentId ?? ref.sourceId ?? null)}><FileText size={15}/><span>{sourceName(ref, data.documents, data.sourceRecords)}{ref.pinpoint ? <small>{ref.pinpoint}</small> : null}</span></button>) : <p className="family-muted">No source reference is attached. The status is not upgraded by the interface.</p>}
-          {explanation && <div className="family-explanation"><div><MessageSquareText size={15}/> Plain-language explanation <span className="review-status needs-review">{explanation.reviewStatus ?? "Draft"}</span></div><p>{explanation.plainLanguage ?? explanation.text ?? "No explanation text is supplied."}</p><small>This explanation is separate from the source statement. It does not replace or amend the original.</small></div>}
+          {explanation && <div className="family-explanation"><div><MessageSquareText size={15}/> Plain-language explanation <span className="review-status needs-review">{explanation.reviewState ?? "draft"}</span></div><p>{explanation.plainText ?? "No explanation text is supplied."}</p><small>This explanation is separate from the source statement. It does not replace or amend the original.</small></div>}
         </div>}
       </article>;
     })}</div>}
