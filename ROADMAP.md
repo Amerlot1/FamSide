@@ -44,7 +44,7 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [x] Add a structured rule workbench with citations, triggers, elements, exceptions, evidence, counterevidence, reviewer notes, and test cases
 - [x] Seed three unverified draft checklists for RCW 13.34.060, .062, and .065 (not automated legal conclusions)
 - [ ] Implement provision-level rule records with verified effective versions and approved rule tests
-- [ ] Match rule elements to case events and pinpointed evidence/counterevidence
+- [x] Add human-entered evidence review register linked to optional timeline events and document inventory items, with pinpoint notes, supporting facts, counterevidence, missing evidence, and review outcomes\n- [ ] Match rule elements to case events and pinpointed evidence/counterevidence
 - [ ] Generate review flags with uncertainty labels; never auto-declare a legal violation
 - [ ] Keep jurisdiction-specific rules separate from core case records
 
