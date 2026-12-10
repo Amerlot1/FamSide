@@ -68,7 +68,7 @@ for (const event of data.timeline ?? []) {
   if (event.dateType === "unknown") {
     requireValue(!event.date, `Unknown-date event ${event.id} must not invent a date.`);
   } else {
-    requireValue(typeof event.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(event.date),
+    requireValue(typeof event.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(event.date),
       `Timeline event ${event.id} needs an ISO date unless dateType is unknown.`);
   }
 }
