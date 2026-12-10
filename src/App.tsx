@@ -12,6 +12,8 @@ type TimelineItem = { id: number; date: string; title: string; detail: string; c
 type DocumentItem = { id: number; title: string; type: string; date: string; status: string };
 type DiscrepancyStatus = "Open" | "Needs records" | "Under review" | "Partially resolved" | "Resolved with explanation" | "Unable to resolve";
 type DiscrepancyItem = { id: number; title: string; summary: string; question: string; status: DiscrepancyStatus; supportingDocumentId: number | null; conflictingDocumentId: number | null; notes: string; resolution: string; createdAt: string };
+type ParticipantRole = "Child" | "Parent" | "Caregiver" | "Caseworker" | "Attorney" | "GAL/CASA" | "Service provider" | "Relative" | "Other";
+type CaseParticipant = { id: number; displayName: string; role: ParticipantRole; relationshipToChild: string; effectiveFrom: string; effectiveTo: string; sourceNote: string };
 
 const initialTimeline: TimelineItem[] = [
   { id: 1, date: "2026-04-06", title: "Screening decision recorded", detail: "Example entry: a screening decision is referenced in a source record. Review the original document before drawing conclusions.", category: "Agency record", status: "Source states", source: "DEMO-001 · Synthetic screening letter", sourceDocumentId: 1 },
@@ -25,6 +27,12 @@ const initialDocuments: DocumentItem[] = [
   { id: 2, title: "Synthetic hearing notice", type: "Court record", date: "Mar 20, 2026", status: "Unverified" },
   { id: 3, title: "Synthetic family chronology note", type: "Family record", date: "Mar 17, 2026", status: "Reviewed" },
   { id: 4, title: "Synthetic contact note", type: "Agency record", date: "Mar 12, 2026", status: "Needs review" },
+];
+
+const initialParticipants: CaseParticipant[] = [
+  { id: 101, displayName: "DEMO CHILD A", role: "Child", relationshipToChild: "Child in case", effectiveFrom: "2025-04-01", effectiveTo: "", sourceNote: "Synthetic example participant; not a real person." },
+  { id: 102, displayName: "DEMO CAREGIVER B", role: "Caregiver", relationshipToChild: "Kinship caregiver", effectiveFrom: "2025-04-24", effectiveTo: "", sourceNote: "Synthetic example participant; dates are fictional." },
+  { id: 103, displayName: "DEMO WORKER C", role: "Caseworker", relationshipToChild: "Assigned worker (example)", effectiveFrom: "2025-05-01", effectiveTo: "", sourceNote: "Synthetic example participant; not an agency record." },
 ];
 
 const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
@@ -60,10 +68,14 @@ function App() {
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
     try { const saved = localStorage.getItem("famside-demo-discrepancies"); return saved ? JSON.parse(saved) as DiscrepancyItem[] : [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]; } catch { return []; }
   });
+  const [participants, setParticipants] = useState<CaseParticipant[]>(() => {
+    try { const saved = localStorage.getItem("famside-demo-participants"); return saved ? JSON.parse(saved) as CaseParticipant[] : initialParticipants; } catch { return initialParticipants; }
+  });
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
   const [showAddDocument, setShowAddDocument] = useState(false);
   const [showAddDiscrepancy, setShowAddDiscrepancy] = useState(false);
+  const [showAddParticipant, setShowAddParticipant] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -86,6 +98,15 @@ function App() {
     localStorage.setItem("famside-demo-documents", JSON.stringify(next));
     setShowAddDocument(false);
     setNotice("Document inventory item added to this browser's local demo storage.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
+  function addParticipant(item: Omit<CaseParticipant, "id">) {
+    const next = [{ ...item, id: Date.now() }, ...participants];
+    setParticipants(next);
+    localStorage.setItem("famside-demo-participants", JSON.stringify(next));
+    setShowAddParticipant(false);
+    setNotice("Case participant added to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
@@ -166,7 +187,7 @@ function App() {
               <div className="metric-card"><div className="metric-top"><span>Timeline entries</span><span className="metric-icon blue"><Activity size={18} /></span></div><div className="metric-number">{timeline.length}</div><div className="metric-foot">Source-linked chronology</div></div>
               <div className="metric-card"><div className="metric-top"><span>Documents catalogued</span><span className="metric-icon green"><FileText size={18} /></span></div><div className="metric-number">{documents.length}</div><div className="metric-foot">Inventory items, not file uploads</div></div>
               <div className="metric-card"><div className="metric-top"><span>Open questions</span><span className="metric-icon gold"><CircleHelp size={18} /></span></div><div className="metric-number">{timeline.filter((item) => item.status === "Unknown" || item.status === "Disputed").length}</div><div className="metric-foot">Disputed or not yet verified</div></div>
-              <div className="metric-card"><div className="metric-top"><span>People</span><span className="metric-icon plum"><Users size={18} /></span></div><div className="metric-number">0</div><div className="metric-foot">People module planned</div></div>
+              <div className="metric-card"><div className="metric-top"><span>People</span><span className="metric-icon plum"><Users size={18} /></span></div><div className="metric-number">{participants.length}</div><div className="metric-foot">Case participants in local demo</div></div>
             </div>
             <div className="dashboard-grid">
               <section className="panel timeline-panel">
@@ -189,7 +210,9 @@ function App() {
 
           {section === "Documents" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">SOURCE LIBRARY</div><h1>Document inventory</h1><p>Catalogue records and track review status. This prototype does not upload document files.</p></div><button className="primary-button" onClick={() => setShowAddDocument(true)}><Plus size={17} /> Add document</button></div><div className="document-table"><div className="table-head"><span>DOCUMENT</span><span>TYPE</span><span>DATE</span><span>REVIEW STATUS</span></div>{documents.map((doc) => <div className="table-row" key={doc.id}><div className="table-document"><div className="file-icon"><FileText size={17} /></div><strong>{doc.title}</strong></div><span>{doc.type}</span><span>{doc.date}</span><span className={`review-status ${statusClass(doc.status)}`}>{doc.status}</span></div>)}</div><div className="document-actions"><button className="secondary-button" onClick={exportDemoData}><Upload size={16} /> Export demo data (.json)</button><span>Exports contain this browser's saved demo entries.</span></div></section>}
 
-          {section !== "Overview" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
+          {section === "People" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE PARTICIPANTS · RELATIONSHIP HISTORY</div><h1>People & relationships</h1><p>Track each person’s role in this case and the period it applies. A role is case-specific and may change over time.</p></div><button className="primary-button" onClick={() => setShowAddParticipant(true)}><Plus size={17} /> Add participant</button></div><div className="discrepancy-callout"><ShieldCheck size={17} /><span>Use fictional names only in this prototype. Record the source or basis for a role; do not treat an unverified label as an official finding.</span></div><div className="participant-grid">{participants.map((person) => <article className="participant-card" key={person.id}><div className="participant-card-heading"><div className="participant-avatar"><Users size={18} /></div><div><h2>{person.displayName}</h2><span>{person.role}</span></div></div><dl><div><dt>Relationship to child</dt><dd>{person.relationshipToChild || "Not specified"}</dd></div><div><dt>Role effective from</dt><dd>{person.effectiveFrom || "Unknown"}</dd></div><div><dt>Role effective to</dt><dd>{person.effectiveTo || "Current / not recorded"}</dd></div></dl>{person.sourceNote && <div className="participant-source"><strong>Source / basis note</strong><p>{person.sourceNote}</p></div>}</article>)}</div>{participants.length === 0 && <div className="empty-state"><Users size={22} /><strong>No participants added</strong><span>Add a synthetic participant to begin mapping case roles.</span></div>}<p className="participant-footnote">Prototype limitation: participants are stored in this browser only. Separate case membership, identity matching, permissions, and a durable role-change audit trail remain future work.</p></section>}
+
+          {section !== "Overview" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
 
           <footer className="app-footer"><span>FamSide · Independent open-source project</span><span><LockKeyhole size={13} /> Local browser demo storage · Not production-secure</span></footer>
         </div>
@@ -199,6 +222,7 @@ function App() {
       {showAddEvent && <AddEventModal onClose={() => setShowAddEvent(false)} onSave={addTimeline} documents={documents} />}
       {showAddDocument && <AddDocumentModal onClose={() => setShowAddDocument(false)} onSave={addDocument} />}
       {showAddDiscrepancy && <AddDiscrepancyModal onClose={() => setShowAddDiscrepancy(false)} onSave={(item) => { addDiscrepancy(item); setShowAddDiscrepancy(false); }} documents={documents} />}
+      {showAddParticipant && <AddParticipantModal onClose={() => setShowAddParticipant(false)} onSave={addParticipant} />}
     </div>
   );
 }
@@ -247,3 +271,19 @@ function AddDocumentModal({ onClose, onSave }: { onClose: () => void; onSave: (i
 }
 
 export default App;
+
+
+function AddParticipantModal({ onClose, onSave }: { onClose: () => void; onSave: (item: Omit<CaseParticipant, "id">) => void }) {
+  const [displayName, setDisplayName] = useState("");
+  const [role, setRole] = useState<ParticipantRole>("Other");
+  const [relationshipToChild, setRelationshipToChild] = useState("");
+  const [effectiveFrom, setEffectiveFrom] = useState("");
+  const [effectiveTo, setEffectiveTo] = useState("");
+  const [sourceNote, setSourceNote] = useState("");
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!displayName.trim() || !sourceNote.trim()) return;
+    onSave({ displayName: displayName.trim(), role, relationshipToChild: relationshipToChild.trim(), effectiveFrom, effectiveTo, sourceNote: sourceNote.trim() });
+  }
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="participant-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE PARTICIPANT</div><h2 id="participant-modal-title">Add person / role</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. The role and relationship are recorded for this demo case, not as a verified agency determination.</div><form onSubmit={submit}><label>Display name or synthetic label<input required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="e.g. DEMO PARENT D" /></label><div className="form-grid"><label>Role in this case<select value={role} onChange={(e) => setRole(e.target.value as ParticipantRole)}>{["Child","Parent","Caregiver","Caseworker","Attorney","GAL/CASA","Service provider","Relative","Other"].map((value) => <option key={value}>{value}</option>)}</select></label><label>Relationship to child<input value={relationshipToChild} onChange={(e) => setRelationshipToChild(e.target.value)} placeholder="e.g. maternal aunt" /></label></div><div className="form-grid"><label>Role effective from<input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} /></label><label>Role effective to (optional)<input type="date" value={effectiveTo} onChange={(e) => setEffectiveTo(e.target.value)} /></label></div><label>Source / basis note<input required value={sourceNote} onChange={(e) => setSourceNote(e.target.value)} placeholder="e.g. Synthetic demo data; source not verified" /><span className="field-help">Explain where the role information comes from or explicitly say it is unverified.</span></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save participant</button></div></form></section></div>;
+}
