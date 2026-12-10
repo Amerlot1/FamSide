@@ -72,6 +72,29 @@ for (const event of data.timeline ?? []) {
       `Timeline event ${event.id} needs an ISO date unless dateType is unknown.`);
   }
 }
+const documentIds = new Set((data.documents ?? []).map(item => item.id));
+const sourceRecordIds = new Set((data.sourceRecords ?? []).map(item => item.id));
+function validateRefs(ownerLabel, refs) {
+  requireValue(isArray(refs), `${ownerLabel} must have a sourceRefs array.`);
+  for (const ref of refs ?? []) {
+    if (ref.documentId) requireValue(documentIds.has(ref.documentId),
+      `${ownerLabel} references missing document ${ref.documentId}.`);
+    else if (ref.sourceId) requireValue(sourceRecordIds.has(ref.sourceId),
+      `${ownerLabel} references missing source record ${ref.sourceId}.`);
+    else requireValue(false, `${ownerLabel} has a source reference without documentId or sourceId.`);
+  }
+}
+for (const statement of data.statements ?? []) validateRefs(`Statement ${statement.id}`, statement.sourceRefs);
+for (const event of data.timeline ?? []) {
+  if (event.status !== "Unknown" && event.status !== "unknown") {
+    requireValue(hasSource(event.sourceRefs), `Timeline event ${event.id} needs a source reference unless its status is unknown.`);
+  }
+  validateRefs(`Timeline event ${event.id}`, event.sourceRefs);
+}
+for (const discrepancy of data.discrepancies ?? []) {
+  validateRefs(`Discrepancy ${discrepancy.id} supportingSourceRefs`, discrepancy.supportingSourceRefs ?? []);
+  validateRefs(`Discrepancy ${discrepancy.id} conflictingSourceRefs`, discrepancy.conflictingSourceRefs ?? []);
+}
 const allText = (data.explanations ?? []).map(e => e.plainText ?? "").join("\n");
 const flaggedPhrases = ["violated", "failed to", "proves", "proven", "illegal", "negligent"];
 for (const phrase of flaggedPhrases) {
