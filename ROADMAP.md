@@ -15,12 +15,12 @@ This is an initial plan, not a guarantee that every feature will ship.
 
 **Implementation order:** establish case and participant boundaries first, then people/relationships, then connect events, assertions, and sources. Build service/placement and court/coordination workflows on that shared foundation. A navigation placeholder does not count as a completed module.
 - [x] Responsive application shell and accessible navigation (initial prototype)
-- [x] Initial editable Case Workspace screen with jurisdiction, county/location, status, dates, summary, and source/basis note (single local demo workspace only; persistent case ID and enforced relationships remain unimplemented)
+- [x] Initial editable Case Workspace screen with jurisdiction, county/location, status, dates, summary, and source/basis note (single local demo workspace; stable local FamSide case ID added, but enforced relationships remain unimplemented)
 - [x] Initial People & Relationships register UI with case-role dates and source/basis notes (local demo storage only; persistent identity and relationship model still needed)
 - [x] Source/document inventory with browser-local numeric IDs and metadata (prototype)
 - [x] Chronological timeline with optional source-document links (prototype)
 - [x] Clear source-type, provenance, and review labels (initial prototype)
-- [ ] Export and backup/restore design
+- [x] Versioned JSON export bundle for case workspace, participants, timeline, document inventory, and discrepancy register (prototype convenience export only; secure backup/restore remains unimplemented)\n- [ ] Backup/restore design with validation, schema migration, and safe handling
 - [ ] Synthetic-data tests
 
 ## Phase 2 — Case organization
