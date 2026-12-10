@@ -15,8 +15,8 @@ This is an initial plan, not a guarantee that every feature will ship.
 
 **Implementation order:** establish case and participant boundaries first, then people/relationships, then connect events, assertions, and sources. Build service/placement and court/coordination workflows on that shared foundation. A navigation placeholder does not count as a completed module.
 - [x] Responsive application shell and accessible navigation (initial prototype)
-- [ ] Case workspace and case details
-- [ ] People, roles, and family relationships
+- [ ] Case workspace and case details (case boundary and participant membership model)
+- [x] Initial People & Relationships register UI with case-role dates and source/basis notes (local demo storage only; persistent identity and relationship model still needed)
 - [x] Source/document inventory with browser-local numeric IDs and metadata (prototype)
 - [x] Chronological timeline with optional source-document links (prototype)
 - [x] Clear source-type, provenance, and review labels (initial prototype)
