@@ -27,7 +27,7 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [ ] Court hearings, deadlines, and reminders
 - [ ] Public-records requests and response tracking
 - [ ] Oversight correspondence tracker
-- [ ] Discrepancy register and unanswered questions
+- [x] Initial discrepancy register prototype with linked inventory references and status tracking (local demo storage; further audit-history work remains)
 - [ ] Reports that preserve source links and uncertainty labels
 
 ## Phase 3 — Washington reference library
