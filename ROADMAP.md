@@ -5,18 +5,18 @@ This is an initial plan, not a guarantee that every feature will ship.
 ## Phase 0 — Foundations
 - [x] Establish project name and repository
 - [x] Document mission, independence, privacy, and scope
-- [ ] Choose an OSI-approved open-source license
+- [x] Choose an OSI-approved open-source license (MIT)
 - [ ] Establish contribution expectations and decision log
 - [ ] Create synthetic example data and a data dictionary
 - [ ] Define a threat model and sensitive-data handling requirements
 
 ## Phase 1 — Minimum useful workspace
-- [ ] Responsive application shell and accessible navigation
+- [x] Responsive application shell and accessible navigation (initial prototype)
 - [ ] Case workspace and case details
 - [ ] People, roles, and family relationships
-- [ ] Source/document inventory with stable IDs and metadata
-- [ ] Chronological timeline with source links
-- [ ] Clear source-type, provenance, and review labels
+- [x] Source/document inventory with browser-local numeric IDs and metadata (prototype)
+- [x] Chronological timeline with optional source-document links (prototype)
+- [x] Clear source-type, provenance, and review labels (initial prototype)
 - [ ] Export and backup/restore design
 - [ ] Synthetic-data tests
 
