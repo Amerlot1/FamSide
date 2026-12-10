@@ -13,8 +13,8 @@
 
 ## Proposed entities
 
-### Case
-Case ID, user-defined label, jurisdiction, optional sensitive case reference, status, and timestamps.
+### Case / CaseWorkspace
+Stable case ID, user-defined label, jurisdiction, optional court/county location, status, key dates with date meaning, summary, source/basis for case metadata, and timestamps. The case is the organizing boundary for participants, events, documents, placement episodes, services, court activity, and review items. Avoid collecting sensitive identifiers unless there is a justified need and suitable protection.
 
 ### Person
 Person ID and minimal identity/display information. Do not make a person's role in a case a permanent property of the person record.
@@ -61,3 +61,8 @@ Policy ID, title, issuing authority, source URL, category, publication/effective
 
 ## Security note
 This model does not authorize storing real sensitive records in this public repository or in an unreviewed prototype.
+
+
+## Current prototype boundary
+
+The Case Workspace screen currently edits one browser-local demo workspace. It is not yet a multi-case model: the case record does not have a durable internal case ID, and participants, events, documents, and discrepancies are not all linked through an enforced case foreign key. Do not treat the current UI as secure storage or as production case management.
