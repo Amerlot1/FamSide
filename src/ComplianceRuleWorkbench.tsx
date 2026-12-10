@@ -51,7 +51,8 @@ const statuses: RuleStatus[] = ["Draft", "Needs verification", "Verified", "Acti
 
 export default function ComplianceRuleWorkbench() {
   const [rules, setRules] = useState<RuleRecord[]>(() => {
-    try { const saved = localStorage.getItem(STORE_KEY); return saved ? JSON.parse(saved) as RuleRecord[] : seedRules; } catch { return seedRules; }
+    try { const saved = localStorage.getItem(STORE_KEY); const parsed = saved ? JSON.parse(saved) as RuleRecord[] : [];
+      return parsed.length ? parsed : seedRules; } catch { return seedRules; }
   });
   const [showAdd, setShowAdd] = useState(false);
   const [filter, setFilter] = useState("All statuses");
