@@ -8,13 +8,13 @@ import {
 
 type Section = "Overview" | "Timeline" | "Documents" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library";
 type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
-type TimelineItem = { id: number; date: string; title: string; detail: string; category: string; status: RecordStatus; source: string };
+type TimelineItem = { id: number; date: string; title: string; detail: string; category: string; status: RecordStatus; source: string; sourceDocumentId?: number | null };
 type DocumentItem = { id: number; title: string; type: string; date: string; status: string };
 
 const initialTimeline: TimelineItem[] = [
-  { id: 1, date: "2026-04-06", title: "Screening decision recorded", detail: "Example entry: a screening decision is referenced in a source record. Review the original document before drawing conclusions.", category: "Agency record", status: "Source states", source: "DEMO-001 · Synthetic screening letter" },
-  { id: 2, date: "2026-03-20", title: "Hearing date noted", detail: "Example entry: a hearing date appears in a hypothetical case chronology. Notice and attendance are not inferred from this entry.", category: "Court", status: "Unknown", source: "DEMO-002 · Synthetic hearing notice" },
-  { id: 3, date: "2026-03-17", title: "Placement change reported", detail: "Example entry: one account reports a placement change. Confirm the date, authority, and available documentation independently.", category: "Placement", status: "Family-reported", source: "DEMO-003 · Synthetic family note" },
+  { id: 1, date: "2026-04-06", title: "Screening decision recorded", detail: "Example entry: a screening decision is referenced in a source record. Review the original document before drawing conclusions.", category: "Agency record", status: "Source states", source: "DEMO-001 · Synthetic screening letter", sourceDocumentId: 1 },
+  { id: 2, date: "2026-03-20", title: "Hearing date noted", detail: "Example entry: a hearing date appears in a hypothetical case chronology. Notice and attendance are not inferred from this entry.", category: "Court", status: "Unknown", source: "DEMO-002 · Synthetic hearing notice", sourceDocumentId: 2 },
+  { id: 3, date: "2026-03-17", title: "Placement change reported", detail: "Example entry: one account reports a placement change. Confirm the date, authority, and available documentation independently.", category: "Placement", status: "Family-reported", source: "DEMO-003 · Synthetic family note", sourceDocumentId: 3 },
   { id: 4, date: "2026-03-12", title: "Safety concern documented", detail: "Example entry: a safety-related concern was noted in a fictional case. The entry does not establish the cause or resolution.", category: "Safety", status: "Disputed", source: "DEMO-004 · Synthetic contact note" },
 ];
 
@@ -22,6 +22,7 @@ const initialDocuments: DocumentItem[] = [
   { id: 1, title: "Synthetic screening decision", type: "Agency record", date: "Apr 6, 2026", status: "Needs review" },
   { id: 2, title: "Synthetic hearing notice", type: "Court record", date: "Mar 20, 2026", status: "Unverified" },
   { id: 3, title: "Synthetic family chronology note", type: "Family record", date: "Mar 17, 2026", status: "Reviewed" },
+  { id: 4, title: "Synthetic contact note", type: "Agency record", date: "Mar 12, 2026", status: "Needs review" },
 ];
 
 const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
@@ -149,7 +150,7 @@ function App() {
             <div className="dashboard-grid">
               <section className="panel timeline-panel">
                 <div className="panel-heading"><div><h2>Recent timeline</h2><p>Events and reports, with source status preserved</p></div><button className="text-button" onClick={() => setSection("Timeline")}>View all <ArrowUpRight size={15} /></button></div>
-                <TimelineList items={filteredTimeline.slice(0, 4)} />
+                <TimelineList items={filteredTimeline.slice(0, 4)} documents={documents} />
                 <button className="panel-footer-button" onClick={() => setSection("Timeline")}>Open full timeline <ArrowUpRight size={15} /></button>
               </section>
               <section className="panel documents-panel">
@@ -161,7 +162,7 @@ function App() {
             <section className="principle-card"><div className="principle-icon"><ShieldCheck size={20} /></div><div><h3>Separate the record from the conclusion.</h3><p>FamSide preserves what a source says, what a person reports, what is disputed, and what remains unknown. A missing document is a question to investigate—not proof that an event did not happen.</p></div><span className="principle-tag">CORE PRINCIPLE</span></section>
           </>}
 
-          {section === "Timeline" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE HISTORY</div><h1>Timeline</h1><p>Every entry should identify its source and preserve uncertainty.</p></div><button className="primary-button" onClick={() => setShowAddEvent(true)}><Plus size={17} /> Add entry</button></div><div className="toolbar"><label className="search-box"><Search size={17} /><input placeholder="Search timeline, source, or status…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><span className="result-count">{filteredTimeline.length} entries</span></div><TimelineList items={filteredTimeline} /></section>}
+          {section === "Timeline" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE HISTORY</div><h1>Timeline</h1><p>Every entry should identify its source and preserve uncertainty.</p></div><button className="primary-button" onClick={() => setShowAddEvent(true)}><Plus size={17} /> Add entry</button></div><div className="toolbar"><label className="search-box"><Search size={17} /><input placeholder="Search timeline, source, or status…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><span className="result-count">{filteredTimeline.length} entries</span></div><TimelineList items={filteredTimeline} documents={documents} /></section>}
 
           {section === "Documents" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">SOURCE LIBRARY</div><h1>Document inventory</h1><p>Catalogue records and track review status. This prototype does not upload document files.</p></div><button className="primary-button" onClick={() => setShowAddDocument(true)}><Plus size={17} /> Add document</button></div><div className="document-table"><div className="table-head"><span>DOCUMENT</span><span>TYPE</span><span>DATE</span><span>REVIEW STATUS</span></div>{documents.map((doc) => <div className="table-row" key={doc.id}><div className="table-document"><div className="file-icon"><FileText size={17} /></div><strong>{doc.title}</strong></div><span>{doc.type}</span><span>{doc.date}</span><span className={`review-status ${statusClass(doc.status)}`}>{doc.status}</span></div>)}</div><div className="document-actions"><button className="secondary-button" onClick={exportDemoData}><Upload size={16} /> Export demo data (.json)</button><span>Exports contain this browser's saved demo entries.</span></div></section>}
 
@@ -172,30 +173,31 @@ function App() {
       </main>
 
       {notice && <div className="toast" role="status"><CheckCircle2 size={17} />{notice}<button aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={15} /></button></div>}
-      {showAddEvent && <AddEventModal onClose={() => setShowAddEvent(false)} onSave={addTimeline} />}
+      {showAddEvent && <AddEventModal onClose={() => setShowAddEvent(false)} onSave={addTimeline} documents={documents} />}
       {showAddDocument && <AddDocumentModal onClose={() => setShowAddDocument(false)} onSave={addDocument} />}
     </div>
   );
 }
 
-function TimelineList({ items }: { items: TimelineItem[] }) {
+function TimelineList({ items, documents = [] }: { items: TimelineItem[]; documents?: DocumentItem[] }) {
   if (!items.length) return <div className="empty-state"><Search size={22} /><strong>No matching entries</strong><span>Try another search term.</span></div>;
-  return <div className="timeline-list">{items.map((item) => <article className="timeline-item" key={item.id}><div className="timeline-rail"><span className="timeline-marker"><CircleDot size={13} /></span></div><div className="timeline-content"><div className="timeline-meta"><time>{new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time><span className="timeline-category">{item.category}</span><span className={`status-badge ${statusClass(item.status)}`}>{item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p><div className="source-reference"><FileText size={13} /><span>{item.source}</span></div></div></article>)}</div>;
+  return <div className="timeline-list">{items.map((item) => <article className="timeline-item" key={item.id}><div className="timeline-rail"><span className="timeline-marker"><CircleDot size={13} /></span></div><div className="timeline-content"><div className="timeline-meta"><time>{new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time><span className="timeline-category">{item.category}</span><span className={`status-badge ${statusClass(item.status)}`}>{item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p><div className="source-reference"><FileText size={13} /><span>{item.sourceDocumentId && documents.find((doc) => doc.id === item.sourceDocumentId) ? `Linked document: ${documents.find((doc) => doc.id === item.sourceDocumentId)!.title}` : item.source}</span>{item.sourceDocumentId && documents.some((doc) => doc.id === item.sourceDocumentId) && <span className="linked-source-badge">LINKED</span>}</div></div></article>)}</div>;
 }
 
 function DocumentRow({ doc }: { doc: DocumentItem }) {
   return <div className="document-row"><div className="file-icon"><FileText size={17} /></div><div className="document-row-copy"><strong>{doc.title}</strong><span>{doc.type} · {doc.date}</span></div><span className={`review-status ${statusClass(doc.status)}`}>{doc.status}</span></div>;
 }
 
-function AddEventModal({ onClose, onSave }: { onClose: () => void; onSave: (item: Omit<TimelineItem, "id">) => void }) {
+function AddEventModal({ onClose, onSave, documents }: { onClose: () => void; onSave: (item: Omit<TimelineItem, "id">) => void; documents: DocumentItem[] }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [category, setCategory] = useState("Family report");
   const [status, setStatus] = useState<RecordStatus>("Family-reported");
   const [source, setSource] = useState("");
+  const [sourceDocumentId, setSourceDocumentId] = useState("");
   const [detail, setDetail] = useState("");
-  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || !source.trim()) return; onSave({ title: title.trim(), date, category, status, source: source.trim(), detail: detail.trim() }); }
-  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Source reference<input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic email" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
+  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || (!sourceDocumentId && !source.trim())) return; const linkedDocument = documents.find((doc) => doc.id === Number(sourceDocumentId)); onSave({ title: title.trim(), date, category, status, source: linkedDocument ? `${linkedDocument.title} · inventory record` : source.trim(), sourceDocumentId: linkedDocument?.id ?? null, detail: detail.trim() }); }
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Link an inventory document (optional)<select value={sourceDocumentId} onChange={(e) => setSourceDocumentId(e.target.value)}><option value="">No inventory link — use a source label below</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title} · {doc.type}</option>)}</select><span className="field-help">Linking a document creates a direct relationship to its inventory record. It does not verify the document contents.</span></label><label>Source label {sourceDocumentId ? "(optional when linked)" : ""}<input required={!sourceDocumentId} value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic family note" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
 }
 
 function AddDocumentModal({ onClose, onSave }: { onClose: () => void; onSave: (item: Omit<DocumentItem, "id">) => void }) {
