@@ -497,7 +497,13 @@
       "title": "Family reports a phone conversation",
       "detail": "Jordan reports a conversation about the next visit. No supporting document is included in this fixture.",
       "status": "Family-reported",
-      "sourceRefs": []
+      "sourceRefs": [
+        {
+          "sourceType": "family_report",
+          "sourceId": "FAM-REPORT-001",
+          "pinpoint": "Family-entered report; no supporting document attached"
+        }
+      ]
     },
     {
       "id": "EV-018",
