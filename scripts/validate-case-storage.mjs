@@ -2,11 +2,12 @@
 /**
  * Structural guard for case-scoped storage wiring.
  * This is not a runtime/browser isolation test; it checks that key safeguards
- * remain present in the source until dedicated integration tests are added.
+ * remain present in the source. Runtime behavior is tested separately with node:test.
  */
 import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+const storage = readFileSync(new URL("../src/caseStorage.js", import.meta.url), "utf8");
 const sourceComparison = readFileSync(new URL("../src/SourceComparisonWorkbench.tsx", import.meta.url), "utf8");
 const compliance = readFileSync(new URL("../src/ComplianceRuleWorkbench.tsx", import.meta.url), "utf8");
 const errors = [];
@@ -14,9 +15,10 @@ const requireText = (content, pattern, label) => {
   if (!pattern.test(content)) errors.push(label);
 };
 
-requireText(app, /function caseStorageKey\(key: string, caseId: string\)/, "App must define caseStorageKey.");
-requireText(app, /function readCaseStoredArray<T>\(key: string, caseId: string, fallback: T\[\]\)/, "App must define readCaseStoredArray.");
-requireText(app, /caseId === initialCase\.caseId/, "Legacy collection migration must be restricted to the original demo case.");
+requireText(app, /from "\.\/caseStorage\.js"/, "App must import the shared case storage module.");
+requireText(storage, /function caseStorageKey\(key, caseId\)/, "Shared module must define caseStorageKey.");
+requireText(storage, /function readCaseStoredArray\(key, caseId, fallback/, "Shared module must define readCaseStoredArray.");
+requireText(storage, /caseId === initialCaseId/, "Legacy collection migration must be restricted to the original demo case.");
 requireText(app, /useEffect\(\(\) => \{[\s\S]*?setTimeline\(readCaseStoredArray[\s\S]*?setDocuments\(readCaseStoredArray[\s\S]*?setDiscrepancies\(readCaseStoredArray[\s\S]*?setParticipants\(readCaseStoredArray[\s\S]*?setRelationships\(readCaseStoredArray[\s\S]*?\}, \[caseWorkspace\.caseId\]\)/, "All five primary collections must reload when the case ID changes.");
 requireText(app, /caseWorkspace\.caseId, isDemoCase \? initialTimeline : \[\]/, "Non-demo cases must not receive demo timeline fixtures.");
 requireText(sourceComparison, /caseStorageKey\(key, caseId\)/, "Source Comparison storage must be case-scoped.");
@@ -31,5 +33,5 @@ if (errors.length) {
 } else {
   console.log("Case-scoped storage structural guard: PASS");
   console.log("Checked key scoping, demo-only migration, case-ID reload wiring, and workbench scoping.");
-  console.log("This static guard does not prove runtime isolation; browser/integration tests are still required.");
+  console.log("Runtime storage helper behavior is covered separately by node:test; UI/browser integration is not covered.");
 }
