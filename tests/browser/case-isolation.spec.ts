@@ -154,6 +154,11 @@ test("intake screen records an existing agency reference without presenting it a
   await expect(page.getByText("2026-01-06T10:00")).toBeVisible();
   await expect(page.getByText("2026-01-07T11:00")).toBeVisible();
   await expect(page.getByText(/this is not an official agency record/i)).toBeVisible();
+  await page.getByRole("button", { name: "Add decision date to timeline" }).click();
+  await expect(page.getByRole("heading", { name: "Screening decision date recorded: TEST-INTAKE-REFERENCE-01" })).toBeVisible();
+  await expect(page.getByText("Intake / screening", { exact: true })).toBeVisible();
+  await expect(page.getByText("Unknown", { exact: true })).toBeVisible();
+  await expect(page.getByText(/does not independently verify the date or underlying event/i)).toBeVisible();
 });
 
 test("intake references remain isolated to the active family case across switching and reload", async ({ page }) => {
