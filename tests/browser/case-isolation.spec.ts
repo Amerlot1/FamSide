@@ -6,11 +6,10 @@ const DEMO = {
   summary: "Synthetic browser test workspace", sourceNote: "Synthetic test data only",
 };
 const caseMeta = (caseId, label) => ({ ...DEMO, caseId, label });
-const scopedKey = (key, id) => `${key}:case:${encodeURIComponent(id)}`;
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(({ demo, a, b }) => {
+  await page.evaluate(({ a, b }) => {
     localStorage.clear();
     localStorage.setItem("famside-demo-case", JSON.stringify(b));
     localStorage.setItem(`famside-demo-timeline:case:${encodeURIComponent(a.caseId)}`, JSON.stringify([
@@ -19,7 +18,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem(`famside-demo-timeline:case:${encodeURIComponent(b.caseId)}`, JSON.stringify([]));
     localStorage.setItem("famside-demo-case-a", JSON.stringify(a));
     localStorage.setItem("famside-demo-case-b", JSON.stringify(b));
-  }, { demo: DEMO, a: caseMeta("TEST-CASE-A", "Synthetic Case A"), b: caseMeta("TEST-CASE-B", "Synthetic Case B") });
+  }, { a: caseMeta("TEST-CASE-A", "Synthetic Case A"), b: caseMeta("TEST-CASE-B", "Synthetic Case B") });
   await page.reload();
 });
 
@@ -42,7 +41,7 @@ test("active case hides another case's timeline records and preserves each case 
 
   await page.getByRole("button", { name: "Add entry" }).click();
   await page.getByLabel("Entry title").fill("CASE B PRIVATE MARKER");
-  await page.getByLabel("Source label").fill("Synthetic B source");
+  await page.getByRole("textbox", { name: "Source label" }).fill("Synthetic B source");
   await page.getByRole("button", { name: "Save entry" }).click();
   await expect(page.getByText("CASE B PRIVATE MARKER")).toBeVisible();
 
