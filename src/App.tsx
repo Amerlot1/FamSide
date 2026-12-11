@@ -146,51 +146,52 @@ function App() {
   function addTimeline(item: Omit<TimelineItem, "id">) {
     const next = [{ ...item, id: createRecordId(timeline) }, ...timeline];
     setTimeline(next);
-    safeSetItem("famside-demo-timeline", JSON.stringify(next));
+    const saved = safeSetItem("famside-demo-timeline", JSON.stringify(next));
     setShowAddEvent(false);
-    setNotice("Timeline entry added to this browser's local demo storage.");
+    setNotice(saved ? "Timeline entry added to this browser's local demo storage." : "Timeline entry added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addDocument(item: Omit<DocumentItem, "id">) {
     const next = [{ ...item, id: createRecordId(documents) }, ...documents];
     setDocuments(next);
-    safeSetItem("famside-demo-documents", JSON.stringify(next));
+    const saved = safeSetItem("famside-demo-documents", JSON.stringify(next));
     setShowAddDocument(false);
-    setNotice("Document inventory item added to this browser's local demo storage.");
+    setNotice(saved ? "Document inventory item added to this browser's local demo storage." : "Document item added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addParticipant(item: Omit<CaseParticipant, "id">) {
     const next = [{ ...item, id: createRecordId(participants) }, ...participants];
     setParticipants(next);
-    safeSetItem("famside-demo-participants", JSON.stringify(next));
+    const saved = safeSetItem("famside-demo-participants", JSON.stringify(next));
     setShowAddParticipant(false);
-    setNotice("Case participant added to this browser’s local demo storage.");
+    setNotice(saved ? "Case participant added to this browser’s local demo storage." : "Participant added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addRelationship(item: Omit<PersonRelationship, "id">) {
     const next = [{ ...item, id: createRecordId(relationships) }, ...relationships];
     setRelationships(next);
-    safeSetItem("famside-demo-relationships", JSON.stringify(next));
+    const saved = safeSetItem("famside-demo-relationships", JSON.stringify(next));
     setShowAddRelationship(false);
-    setNotice("Relationship saved to this browser’s local demo storage.");
+    setNotice(saved ? "Relationship saved to this browser’s local demo storage." : "Relationship saved for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addDiscrepancy(item: Omit<DiscrepancyItem, "id" | "createdAt">) {
     const next = [{ ...item, id: createRecordId(discrepancies), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
     setDiscrepancies(next);
-    safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
-    setNotice("Discrepancy item saved to this browser’s local demo storage.");
+    const saved = safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
+    setNotice(saved ? "Discrepancy item saved to this browser’s local demo storage." : "Discrepancy saved for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function updateDiscrepancyStatus(id: number, status: DiscrepancyStatus, resolution: string) {
     const next = discrepancies.map((item) => item.id === id ? { ...item, status, resolution } : item);
     setDiscrepancies(next);
-    safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
+    const saved = safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
+    if (!saved) setNotice("Status change is session-only because browser storage failed; it may not persist.");
   }
 
   function exportDemoData() {
