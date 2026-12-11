@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BookOpen, ExternalLink, Search, ShieldCheck, Scale, FileText, AlertCircle } from "lucide-react";
+import { ExternalLink, Search, ShieldCheck, Scale, FileText, AlertCircle } from "lucide-react";
 
 type AuthorityKind = "Statute" | "Regulation" | "Agency policy" | "Training reference";
 type Authority = {
