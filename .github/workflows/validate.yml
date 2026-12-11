@@ -18,5 +18,7 @@ jobs:
         run: npm install
       - name: Validate synthetic family fixture
         run: npm run validate:fixture
+      - name: Check case-scoped storage wiring
+        run: npm run validate:case-storage
       - name: Build application
         run: npm run build

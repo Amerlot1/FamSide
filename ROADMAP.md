@@ -20,7 +20,8 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [x] Source/document inventory with browser-local numeric IDs and metadata (prototype)
 - [x] Chronological timeline with optional source-document links (prototype)
 - [x] Clear source-type, provenance, and review labels (initial prototype)
-- [x] Versioned JSON export bundle for case workspace, participants, timeline, document inventory, and discrepancy register (prototype convenience export only; secure backup/restore remains unimplemented)\n- [ ] Backup/restore design with validation, schema migration, and safe handling
+- [x] Versioned JSON export bundle for case workspace, participants, timeline, document inventory, and discrepancy register (prototype convenience export only; secure backup/restore remains unimplemented)
+- [ ] Backup/restore design with validation, schema migration, and safe handling
 - [ ] Synthetic-data tests
 
 ## Phase 2 — Case organization
@@ -31,6 +32,10 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [ ] Public-records requests and response tracking
 - [ ] Oversight correspondence tracker
 - [x] Initial discrepancy register prototype with linked inventory references and status tracking (local demo storage; further audit-history work remains)
+- [x] Harden local demo storage parsing/writes and surface storage failures in the primary case workspace and record-entry flows (browser-local only; not a substitute for durable persistence)
+- [x] Avoid duplicate timestamp-based numeric IDs within each current local collection
+- [x] Namespace primary workspace collections by case ID; legacy unscoped demo collections migrate only into the original synthetic demo case
+- [ ] Complete case isolation across all workbenches, enforce case membership on every record, and add automated cross-case leakage tests
 - [ ] Reports that preserve source links and uncertainty labels
 
 ## Phase 3 — Washington reference library
@@ -44,7 +49,8 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [x] Add a structured rule workbench with citations, triggers, elements, exceptions, evidence, counterevidence, reviewer notes, and test cases
 - [x] Seed three unverified draft checklists for RCW 13.34.060, .062, and .065 (not automated legal conclusions)
 - [ ] Implement provision-level rule records with verified effective versions and approved rule tests
-- [x] Add human-entered evidence review register linked to optional timeline events and document inventory items, with pinpoint notes, supporting facts, counterevidence, missing evidence, and review outcomes\n- [ ] Match rule elements to case events and pinpointed evidence/counterevidence
+- [x] Add human-entered evidence review register linked to optional timeline events and document inventory items, with pinpoint notes, supporting facts, counterevidence, missing evidence, and review outcomes
+- [ ] Match rule elements to case events and pinpointed evidence/counterevidence
 - [ ] Generate review flags with uncertainty labels; never auto-declare a legal violation
 - [ ] Keep jurisdiction-specific rules separate from core case records
 
