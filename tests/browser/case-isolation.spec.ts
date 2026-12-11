@@ -78,7 +78,7 @@ test("new non-demo case starts without demo documents, discrepancies, participan
   });
   await page.reload();
 
-  await page.getByRole("button", { name: "Documents", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Documents" }).click();
   await expect(page.getByText("Synthetic screening decision")).toHaveCount(0);
   await expect(page.getByText("Synthetic hearing notice")).toHaveCount(0);
   await expect(page.getByText("0 entries", { exact: true })).toHaveCount(0);
