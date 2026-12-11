@@ -84,6 +84,15 @@ function App() {
   const [caseWorkspace, setCaseWorkspace] = useState<CaseWorkspace>(() => {
     try { const saved = localStorage.getItem("famside-demo-case"); return saved ? { ...initialCase, ...JSON.parse(saved) as Partial<CaseWorkspace> } : initialCase; } catch { return initialCase; }
   });
+  const [knownCases, setKnownCases] = useState<CaseWorkspace[]>(() => {
+    try {
+      const saved = localStorage.getItem("famside-case-registry");
+      const parsed = saved ? JSON.parse(saved) as CaseWorkspace[] : [];
+      const active = (() => { try { const raw = localStorage.getItem("famside-demo-case"); return raw ? { ...initialCase, ...JSON.parse(raw) as Partial<CaseWorkspace> } : initialCase; } catch { return initialCase; } })();
+      const combined = [...parsed.filter((item) => item && item.caseId !== active.caseId), active];
+      return combined.length ? combined : [initialCase];
+    } catch { return [initialCase]; }
+  });
   const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
     try {
       return readCaseStoredArray<TimelineItem>("famside-demo-timeline", getStoredCaseId(), initialTimeline);
@@ -133,6 +142,54 @@ function App() {
     [item.title, item.detail, item.category, item.status, item.source].join(" ").toLowerCase().includes(query.toLowerCase())
   ).sort((a, b) => b.date.localeCompare(a.date)), [timeline, query]);
 
+  function persistCaseRegistry(items: CaseWorkspace[]) {
+    const saved = safeSetItem("famside-case-registry", JSON.stringify(items));
+    if (!saved) setNotice("Case list could not be saved. Browser storage may be unavailable or full.");
+    return saved;
+  }
+
+  function switchCase(caseId: string) {
+    if (caseId === caseWorkspace.caseId) return;
+    const nextCase = knownCases.find((item) => item.caseId === caseId);
+    if (!nextCase) return;
+    const updatedCases = [...knownCases.filter((item) => item.caseId !== caseWorkspace.caseId), caseWorkspace];
+    persistCaseRegistry(updatedCases);
+    if (!safeSetItem("famside-demo-case", JSON.stringify(nextCase))) {
+      setNotice("Could not switch cases because browser storage is unavailable or full.");
+      return;
+    }
+    setKnownCases(updatedCases);
+    setCaseWorkspace(nextCase);
+    setSection("Overview");
+    setNotice(`Switched to ${nextCase.label}. Records are loaded from that case's browser-local storage.`);
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
+  function createCase() {
+    const label = window.prompt("Name this new family case (use a fictional name for testing):");
+    if (!label || !label.trim()) return;
+    const jurisdiction = window.prompt("Jurisdiction (for example, Washington):", "Washington") || "Washington";
+    const county = window.prompt("County or location (optional):", "") || "";
+    const caseId = `FAMSIDE-CASE-${Date.now().toString(36).toUpperCase()}`;
+    const nextCase: CaseWorkspace = {
+      caseId, label: label.trim(), jurisdiction: jurisdiction.trim() || "Unknown", county: county.trim(),
+      status: "Planning", openedDate: new Date().toISOString().slice(0, 10), reviewDate: "",
+      summary: "New workspace. Add only verified information and preserve source references.",
+      sourceNote: "Created in the local FamSide prototype; not an official case identifier."
+    };
+    const updatedCases = [...knownCases.filter((item) => item.caseId !== caseWorkspace.caseId), caseWorkspace, nextCase];
+    if (!safeSetItem("famside-demo-case", JSON.stringify(nextCase))) {
+      setNotice("Could not create the case because browser storage is unavailable or full.");
+      return;
+    }
+    persistCaseRegistry(updatedCases);
+    setKnownCases(updatedCases);
+    setCaseWorkspace(nextCase);
+    setSection("Overview");
+    setNotice("New case created in this browser's local demo storage. Its case-owned collections start empty.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
   function saveCaseWorkspace(item: CaseWorkspace) {
     const saved = safeSetItem("famside-demo-case", JSON.stringify(item));
     if (!saved) {
@@ -140,6 +197,9 @@ function App() {
       return;
     }
     setCaseWorkspace(item);
+    const updatedCases = [...knownCases.filter((existing) => existing.caseId !== item.caseId), item];
+    setKnownCases(updatedCases);
+    persistCaseRegistry(updatedCases);
     setNotice("Case workspace saved to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
   }
@@ -218,8 +278,14 @@ function App() {
         </div>
         <div className="case-switcher">
           <div className="case-avatar">FC</div>
-          <div className="case-switcher-copy"><strong>{caseWorkspace.label}</strong><span>{caseWorkspace.jurisdiction} · Demo workspace</span></div>
-          <ChevronDown size={16} className="muted-icon" />
+          <div className="case-switcher-copy" style={{ minWidth: 0, flex: 1 }}>
+            <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{caseWorkspace.label}</strong>
+            <span>{caseWorkspace.jurisdiction} · Local workspace</span>
+            <select aria-label="Switch family case" value={caseWorkspace.caseId} onChange={(event) => switchCase(event.target.value)} style={{ width: "100%", marginTop: 7, padding: "5px 6px", border: "1px solid var(--border, #d9dee7)", borderRadius: 6, background: "var(--surface, #fff)", color: "inherit", fontSize: 12 }}>
+              {knownCases.map((item) => <option key={item.caseId} value={item.caseId}>{item.label}</option>)}
+            </select>
+          </div>
+          <button className="icon-button" aria-label="Create new family case" title="Create new family case" onClick={createCase}><Plus size={17} /></button>
         </div>
         <nav aria-label="Main navigation">
           {groups.map((group) => (
