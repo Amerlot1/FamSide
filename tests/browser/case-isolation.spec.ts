@@ -153,3 +153,24 @@ test("intake screen records an existing agency reference without presenting it a
   await expect(page.getByText("2026-01-07T11:00")).toBeVisible();
   await expect(page.getByText(/this is not an official agency record/i)).toBeVisible();
 });
+
+test("intake references remain isolated to the active family case across switching and reload", async ({ page }) => {
+  await page.getByRole("button", { name: "Intake & screening records", exact: true }).click();
+  await page.getByRole("button", { name: "Record existing intake" }).click();
+  await page.getByLabel("Agency reference / neutral label *").fill("CASE-B-INTAKE-PRIVATE-MARKER");
+  await page.getByLabel("What source supports this entry? *").fill("Synthetic source for Case B");
+  await page.getByRole("button", { name: "Save reference" }).click();
+  await expect(page.getByText("CASE-B-INTAKE-PRIVATE-MARKER")).toBeVisible();
+
+  await switchCaseThroughPersistedWorkspace(page, "A");
+  await page.getByRole("button", { name: "Intake & screening records", exact: true }).click();
+  await expect(page.getByText("CASE-B-INTAKE-PRIVATE-MARKER")).toHaveCount(0);
+  await expect(page.getByText("No intake references recorded")).toBeVisible();
+
+  await switchCaseThroughPersistedWorkspace(page, "B");
+  await page.getByRole("button", { name: "Intake & screening records", exact: true }).click();
+  await expect(page.getByText("CASE-B-INTAKE-PRIVATE-MARKER")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Intake & screening records", exact: true }).click();
+  await expect(page.getByText("CASE-B-INTAKE-PRIVATE-MARKER")).toBeVisible();
+});
