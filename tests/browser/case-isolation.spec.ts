@@ -10,16 +10,16 @@ const scopedKey = (key, id) => `${key}:case:${encodeURIComponent(id)}`;
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(({ demo, a, b, key }) => {
+  await page.evaluate(({ demo, a, b }) => {
     localStorage.clear();
     localStorage.setItem("famside-demo-case", JSON.stringify(b));
-    localStorage.setItem(key("famside-demo-timeline", a.caseId), JSON.stringify([
+    localStorage.setItem(`famside-demo-timeline:case:${encodeURIComponent(a.caseId)}`, JSON.stringify([
       { id: 9101, date: "2026-01-01", title: "CASE A PRIVATE MARKER", detail: "A only", category: "Other", status: "Unknown", source: "Synthetic test source" },
     ]));
-    localStorage.setItem(key("famside-demo-timeline", b.caseId), JSON.stringify([]));
+    localStorage.setItem(`famside-demo-timeline:case:${encodeURIComponent(b.caseId)}`, JSON.stringify([]));
     localStorage.setItem("famside-demo-case-a", JSON.stringify(a));
     localStorage.setItem("famside-demo-case-b", JSON.stringify(b));
-  }, { demo: DEMO, a: caseMeta("TEST-CASE-A", "Synthetic Case A"), b: caseMeta("TEST-CASE-B", "Synthetic Case B"), key: scopedKey });
+  }, { demo: DEMO, a: caseMeta("TEST-CASE-A", "Synthetic Case A"), b: caseMeta("TEST-CASE-B", "Synthetic Case B") });
   await page.reload();
 });
 
