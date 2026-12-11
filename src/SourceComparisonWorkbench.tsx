@@ -26,6 +26,18 @@ function readStoredArray<T>(raw: string | null, fallback: T[]): T[] {
 function safeSetItem(key: string, value: string): boolean {
   try { localStorage.setItem(key, value); return true; } catch { return false; }
 }
+function caseStorageKey(key: string, caseId: string): string { return `${key}:case:${encodeURIComponent(caseId)}`; }
+function readCaseArray<T>(key: string, caseId: string, fallback: T[]): T[] {
+  try {
+    const scoped = localStorage.getItem(caseStorageKey(key, caseId));
+    if (scoped !== null) return readStoredArray<T>(scoped, fallback);
+    if (caseId === "FAMSIDE-DEMO-CASE-0001") {
+      const legacy = localStorage.getItem(key);
+      if (legacy !== null) { const parsed = readStoredArray<T>(legacy, fallback); safeSetItem(caseStorageKey(key, caseId), JSON.stringify(parsed)); return parsed; }
+    }
+  } catch { return fallback; }
+  return fallback;
+}
 function createRecordId(): string {
   return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -38,13 +50,13 @@ function SelectField({ label, value, options, onChange }: { label: string; value
   return <label style={{ display: "block", minWidth: 0 }}><span style={labelStyle}>{label}</span><select style={inputStyle} value={value} onChange={e => onChange(e.target.value)}>{options.map(option => <option key={option}>{option}</option>)}</select></label>;
 }
 
-export default function SourceComparisonWorkbench() {
+export default function SourceComparisonWorkbench({ caseId = "FAMSIDE-DEMO-CASE-0001" }: { caseId?: string }) {
   const [tab, setTab] = useState("Compare records");
   const [sources, setSources] = useState<SourceRecord[]>(() => {
-    return readStoredArray<SourceRecord>(localStorage.getItem("famside-demo-source-comparison-sources"), []);
+    return readCaseArray<SourceRecord>("famside-demo-source-comparison-sources", caseId, []);
   });
   const [comparisons, setComparisons] = useState<Comparison[]>(() => {
-    return readStoredArray<Comparison>(localStorage.getItem("famside-demo-source-comparison-items"), []);
+    return readCaseArray<Comparison>("famside-demo-source-comparison-items", caseId, []);
   });
   const [sourceDraft, setSourceDraft] = useState<SourceRecord>({ id: "", title: "", kind: sourceKinds[0], author: "", eventDate: "", entryDate: "", receivedDate: "", version: "1", location: "", note: "" });
   const [draft, setDraft] = useState<Comparison>({ id: "", issue: "", exactStatement: "", sourceId: "", attribution: "Not yet determined", classification: classifications[0], familyEvidence: "", missingSource: "", effect: "", priority: "Medium", status: "Open", remedy: "" });
@@ -55,8 +67,8 @@ export default function SourceComparisonWorkbench() {
   const selectedSource = sources.find(s => s.id === draft.sourceId);
   const highPriority = comparisons.filter(item => item.priority === "High" && item.status !== "Resolved").length;
   const updateDraft = (key: keyof Comparison, value: string) => setDraft(current => ({ ...current, [key]: value }));
-  const persistSources = (next: SourceRecord[]) => { setSources(next); safeSetItem("famside-demo-source-comparison-sources", JSON.stringify(next)); };
-  const persistComparisons = (next: Comparison[]) => { setComparisons(next); safeSetItem("famside-demo-source-comparison-items", JSON.stringify(next)); };
+  const persistSources = (next: SourceRecord[]) => { setSources(next); safeSetItem(caseStorageKey("famside-demo-source-comparison-sources", caseId), JSON.stringify(next)); };
+  const persistComparisons = (next: Comparison[]) => { setComparisons(next); safeSetItem(caseStorageKey("famside-demo-source-comparison-items", caseId), JSON.stringify(next)); };
   const saveSource = () => {
     if (!sourceDraft.title.trim()) { setNotice("Enter a source title before saving."); return; }
     const item = { ...sourceDraft, id: sourceDraft.id || createRecordId() };
