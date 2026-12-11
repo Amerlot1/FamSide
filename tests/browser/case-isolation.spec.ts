@@ -69,3 +69,43 @@ test("non-demo case does not inherit synthetic demo timeline fixtures", async ({
   await expect(page.getByText("Hearing date noted")).toHaveCount(0);
   await expect(page.getByText("0 entries", { exact: true })).toBeVisible();
 });
+
+
+test("new non-demo case starts without demo documents, discrepancies, participants, or relationships", async ({ page }) => {
+  await page.evaluate(() => {
+    const current = JSON.parse(localStorage.getItem("famside-demo-case") || "{}");
+    localStorage.setItem("famside-demo-case", JSON.stringify({ ...current, caseId: "TEST-EMPTY-ALL-COLLECTIONS", label: "Synthetic Empty Case" }));
+  });
+  await page.reload();
+
+  await page.getByRole("button", { name: "Documents", exact: true }).click();
+  await expect(page.getByText("Synthetic screening decision")).toHaveCount(0);
+  await expect(page.getByText("Synthetic hearing notice")).toHaveCount(0);
+  await expect(page.getByText("0 entries", { exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "People", exact: true }).click();
+  await expect(page.getByText("DEMO CHILD A")).toHaveCount(0);
+  await expect(page.getByText("DEMO CAREGIVER B")).toHaveCount(0);
+  await expect(page.getByText("No participants added")).toBeVisible();
+  await expect(page.getByText("No relationships recorded")).toBeVisible();
+
+  await page.getByRole("button", { name: "Discrepancy register", exact: true }).click();
+  await expect(page.getByText("Does the available record establish that notice was sent?")).toHaveCount(0);
+  await expect(page.getByText("No discrepancy items yet")).toBeVisible();
+});
+
+test("malformed case-scoped storage falls back safely without exposing demo timeline fixtures", async ({ page }) => {
+  await page.evaluate(() => {
+    const current = JSON.parse(localStorage.getItem("famside-demo-case") || "{}");
+    const caseId = "TEST-MALFORMED-STORAGE";
+    localStorage.setItem("famside-demo-case", JSON.stringify({ ...current, caseId, label: "Synthetic Malformed Case" }));
+    localStorage.setItem(`famside-demo-timeline:case:${encodeURIComponent(caseId)}`, "{not valid json");
+  });
+  await page.reload();
+  await openTimeline(page);
+
+  await expect(page.getByText("Screening decision recorded")).toHaveCount(0);
+  await expect(page.getByText("Hearing date noted")).toHaveCount(0);
+  await expect(page.getByText("CASE A PRIVATE MARKER")).toHaveCount(0);
+  await expect(page.getByText("0 entries", { exact: true })).toBeVisible();
+});
