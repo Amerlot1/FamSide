@@ -143,11 +143,13 @@ test("intake screen records an existing agency reference without presenting it a
   await page.getByRole("button", { name: "Record existing intake" }).click();
   await page.getByLabel("Agency reference / neutral label *").fill("TEST-INTAKE-REFERENCE-01");
   await page.getByLabel("What source supports this entry? *").fill("Synthetic test letter, page 1");
+  await page.getByLabel("Link an inventory document (optional)").selectOption({ label: "Synthetic screening decision · Agency record · Apr 6, 2026" });
   await page.getByLabel("Report received date/time (if documented)").fill("2026-01-05T09:00");
   await page.getByLabel("Intake entered date/time (if documented)").fill("2026-01-06T10:00");
   await page.getByLabel("Screening decision date/time (if documented)").fill("2026-01-07T11:00");
   await page.getByRole("button", { name: "Save reference" }).click();
   await expect(page.getByText("TEST-INTAKE-REFERENCE-01")).toBeVisible();
+  await expect(page.getByText("Linked inventory document: Synthetic screening decision")).toBeVisible();
   await expect(page.getByText("2026-01-05T09:00")).toBeVisible();
   await expect(page.getByText("2026-01-06T10:00")).toBeVisible();
   await expect(page.getByText("2026-01-07T11:00")).toBeVisible();
