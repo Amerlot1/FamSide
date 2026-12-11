@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { caseStorageKey, getStoredCaseId, readCaseStoredArray, readStoredArray, safeSetItem } from "./caseStorage.js";
+import { caseStorageKey, getStoredCaseId, readCaseStoredArray, safeSetItem } from "./caseStorage.js";
 import LegalReferenceLibrary from "./LegalReferenceLibrary";
 import ComplianceRuleWorkbench from "./ComplianceRuleWorkbench";
 import FamilyEvidenceView from "./FamilyEvidenceView";
