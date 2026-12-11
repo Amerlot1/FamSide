@@ -6,7 +6,7 @@ import FamilyEvidenceView from "./FamilyEvidenceView";
 import SourceComparisonWorkbench from "./SourceComparisonWorkbench";
 import IntakeScreeningRecords from "./IntakeScreeningRecords";
 import {
-  Activity, Archive, BookOpen, CalendarDays, CheckCircle2, ChevronDown,
+  Activity, Archive, BookOpen, CalendarDays, CheckCircle2,
   CircleHelp, ClipboardList, FileText, FolderOpen, HeartHandshake,
   LayoutDashboard, LockKeyhole, Menu, Plus, Search, Settings2, ShieldCheck,
   Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot, GitCompareArrows
