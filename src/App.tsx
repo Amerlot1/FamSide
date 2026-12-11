@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import LegalReferenceLibrary from "./LegalReferenceLibrary";
 import ComplianceRuleWorkbench from "./ComplianceRuleWorkbench";
 import FamilyEvidenceView from "./FamilyEvidenceView";
@@ -44,6 +44,10 @@ const initialParticipants: CaseParticipant[] = [
 
 const initialRelationships: PersonRelationship[] = [
   { id: 201, fromParticipantId: 101, toParticipantId: 102, relationshipType: "Caregiver for", effectiveFrom: "2025-04-24", effectiveTo: "", sourceNote: "Synthetic relationship example; not a verified finding." },
+];
+
+const initialDiscrepancies: DiscrepancyItem[] = [
+  { id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" },
 ];
 
 const initialCase: CaseWorkspace = { caseId: "FAMSIDE-DEMO-CASE-0001", label: "Family Case — Demo", jurisdiction: "Washington", county: "Example County (fictional)", status: "Active", openedDate: "2025-04-01", reviewDate: "", summary: "Synthetic workspace to demonstrate case-centered organization. No real case information is represented.", sourceNote: "All values are fictional demo data; no agency record has been verified." };
@@ -147,7 +151,7 @@ function App() {
     } catch { return initialDocuments; }
   });
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
-    return readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", getStoredCaseId(), [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]);
+    return readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", getStoredCaseId(), initialDiscrepancies);
   });
   const [participants, setParticipants] = useState<CaseParticipant[]>(() => {
     return readCaseStoredArray<CaseParticipant>("famside-demo-participants", getStoredCaseId(), initialParticipants);
@@ -155,6 +159,23 @@ function App() {
   const [relationships, setRelationships] = useState<PersonRelationship[]>(() => {
     return readCaseStoredArray<PersonRelationship>("famside-demo-relationships", getStoredCaseId(), initialRelationships);
   });
+
+  // Reload every case-owned collection when the active workspace ID changes.
+  // Demo fixtures are defaults only for the original synthetic case; a different
+  // case starts empty unless it already has its own scoped records.
+  useEffect(() => {
+    const isDemoCase = caseWorkspace.caseId === initialCase.caseId;
+    setTimeline(readCaseStoredArray<TimelineItem>("famside-demo-timeline", caseWorkspace.caseId, isDemoCase ? initialTimeline : []));
+    setDocuments(readCaseStoredArray<DocumentItem>("famside-demo-documents", caseWorkspace.caseId, isDemoCase ? initialDocuments : []));
+    setDiscrepancies(readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", caseWorkspace.caseId, isDemoCase ? initialDiscrepancies : []));
+    setParticipants(readCaseStoredArray<CaseParticipant>("famside-demo-participants", caseWorkspace.caseId, isDemoCase ? initialParticipants : []));
+    setRelationships(readCaseStoredArray<PersonRelationship>("famside-demo-relationships", caseWorkspace.caseId, isDemoCase ? initialRelationships : []));
+    setShowAddEvent(false);
+    setShowAddDocument(false);
+    setShowAddDiscrepancy(false);
+    setShowAddParticipant(false);
+    setShowAddRelationship(false);
+  }, [caseWorkspace.caseId]);
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
   const [showAddDocument, setShowAddDocument] = useState(false);
