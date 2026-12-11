@@ -14,6 +14,7 @@ type IntakeRecord = {
   recordAvailability: "Original record available" | "Referenced but original not available" | "Family account only" | "Unknown";
   familyResponse: string;
   sourceStatus: "Agency record states" | "Family-reported" | "Disputed" | "Unknown";
+  linkedDocumentId: number | null;
   createdAt: string;
 };
 
@@ -24,7 +25,7 @@ function newId() {
   return `FAM-INT-${Date.now().toString(36).toUpperCase()}`;
 }
 
-export default function IntakeScreeningRecords({ caseId }: { caseId: string }) {
+export default function IntakeScreeningRecords({ caseId, documents = [] }: { caseId: string; documents?: Array<{ id: number; title: string; type: string; date: string }> }) {
   const [records, setRecords] = useState<IntakeRecord[]>(() =>
     readCaseStoredArray<IntakeRecord>(STORAGE_KEY, caseId, [])
   );
@@ -33,7 +34,7 @@ export default function IntakeScreeningRecords({ caseId }: { caseId: string }) {
   const [draft, setDraft] = useState<Omit<IntakeRecord, "id" | "createdAt">>({
     agencyReference: "", receivedAt: "", enteredAt: "", decisionAt: "",
     screeningStatus: "Unknown", statedOutcome: "", sourceBasis: "",
-    recordAvailability: "Unknown", familyResponse: "", sourceStatus: "Unknown",
+    recordAvailability: "Unknown", familyResponse: "", sourceStatus: "Unknown", linkedDocumentId: null,
   });
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function IntakeScreeningRecords({ caseId }: { caseId: string }) {
       id: newId(),
       agencyReference: draft.agencyReference.trim(),
       sourceBasis: draft.sourceBasis.trim(),
+      linkedDocumentId: draft.linkedDocumentId,
       statedOutcome: draft.statedOutcome.trim(),
       familyResponse: draft.familyResponse.trim(),
       createdAt: new Date().toISOString(),
@@ -63,7 +65,7 @@ export default function IntakeScreeningRecords({ caseId }: { caseId: string }) {
     setNotice(saved
       ? "Intake reference saved in this case's browser-local FamSide workspace."
       : "Entry is visible for this session only; browser storage failed, so it may not persist.");
-    setDraft({ agencyReference: "", receivedAt: "", enteredAt: "", decisionAt: "", screeningStatus: "Unknown", statedOutcome: "", sourceBasis: "", recordAvailability: "Unknown", familyResponse: "", sourceStatus: "Unknown" });
+    setDraft({ agencyReference: "", receivedAt: "", enteredAt: "", decisionAt: "", screeningStatus: "Unknown", statedOutcome: "", sourceBasis: "", recordAvailability: "Unknown", familyResponse: "", sourceStatus: "Unknown", linkedDocumentId: null });
     setShowForm(false);
   }
 
@@ -93,6 +95,7 @@ export default function IntakeScreeningRecords({ caseId }: { caseId: string }) {
           <label>Source status<select value={draft.sourceStatus} onChange={e => update("sourceStatus", e.target.value as IntakeRecord["sourceStatus"])}>{["Agency record states", "Family-reported", "Disputed", "Unknown"].map(s => <option key={s}>{s}</option>)}</select></label>
           <label>Original record availability<select value={draft.recordAvailability} onChange={e => update("recordAvailability", e.target.value as IntakeRecord["recordAvailability"])}>{["Original record available", "Referenced but original not available", "Family account only", "Unknown"].map(s => <option key={s}>{s}</option>)}</select></label>
         </div>
+        <label>Link an inventory document (optional)<select value={draft.linkedDocumentId === null ? "" : String(draft.linkedDocumentId)} onChange={e => update("linkedDocumentId", e.target.value ? Number(e.target.value) : null)}><option value="">No inventory document linked</option>{documents.map(doc => <option key={doc.id} value={doc.id}>{doc.title} · {doc.type} · {doc.date}</option>)}</select><span className="field-help">This links to the inventory entry only; it does not verify or upload the document.</span></label>
         <label>Family response / unresolved questions<textarea rows={3} value={draft.familyResponse} onChange={e => update("familyResponse", e.target.value)} placeholder="Disagreement, correction requested, records to seek, or what remains unknown." /></label>
         <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>Cancel</button><button type="submit" className="primary-button"><Plus size={16}/> Save reference</button></div>
       </form>
@@ -108,6 +111,7 @@ export default function IntakeScreeningRecords({ caseId }: { caseId: string }) {
         </div>
         {item.statedOutcome && <p><strong>Source's stated outcome:</strong> {item.statedOutcome}</p>}
         <p><strong>Source / basis:</strong> {item.sourceBasis}</p>
+        {item.linkedDocumentId !== null && <p><strong>Linked inventory document:</strong> {documents.find(doc => doc.id === item.linkedDocumentId)?.title ?? `Inventory item #${item.linkedDocumentId} (not currently found)`}</p>
         <p><strong>Attribution:</strong> {item.sourceStatus}</p>
         {item.familyResponse && <p><strong>Family response / open questions:</strong> {item.familyResponse}</p>}
         <small>FamSide entry created {new Date(item.createdAt).toLocaleString()}; this is not an official agency record.</small>
