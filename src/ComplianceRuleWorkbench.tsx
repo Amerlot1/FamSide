@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, ClipboardCheck, Download, Plus, Scale, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, ClipboardCheck, Download, Plus, Scale, ShieldCheck, X } from "lucide-react";
 
 type RuleStatus = "Draft" | "Needs verification" | "Verified" | "Active" | "Superseded";
 type TimelineEvidence = { id: number; date: string; title: string; detail: string; category: string; status: string; source: string; sourceDocumentId?: number | null };
