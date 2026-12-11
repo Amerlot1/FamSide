@@ -64,6 +64,24 @@ const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Compliance rules", icon: ShieldCheck, group: "RECORDS & OVERSIGHT" },
 ];
 
+function readStoredArray<T>(raw: string | null, fallback: T[]): T[] {
+  if (!raw) return fallback;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed as T[] : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeSetItem(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 function statusClass(status: string) {
   return status.toLowerCase().replace(/ /g, "-");
 }
@@ -76,23 +94,23 @@ function App() {
   const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
     try {
       const saved = localStorage.getItem("famside-demo-timeline");
-      return saved ? JSON.parse(saved) as TimelineItem[] : initialTimeline;
+      return readStoredArray<TimelineItem>(saved, initialTimeline);
     } catch { return initialTimeline; }
   });
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
     try {
       const saved = localStorage.getItem("famside-demo-documents");
-      return saved ? JSON.parse(saved) as DocumentItem[] : initialDocuments;
+      return readStoredArray<DocumentItem>(saved, initialDocuments);
     } catch { return initialDocuments; }
   });
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-discrepancies"); return saved ? JSON.parse(saved) as DiscrepancyItem[] : [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]; } catch { return []; }
+    try { const saved = localStorage.getItem("famside-demo-discrepancies"); return saved && Array.isArray(JSON.parse(saved)) ? JSON.parse(saved) as DiscrepancyItem[] : [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]; } catch { return []; }
   });
   const [participants, setParticipants] = useState<CaseParticipant[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-participants"); return saved ? JSON.parse(saved) as CaseParticipant[] : initialParticipants; } catch { return initialParticipants; }
+    try { const saved = localStorage.getItem("famside-demo-participants"); return readStoredArray<CaseParticipant>(saved, initialParticipants); } catch { return initialParticipants; }
   });
   const [relationships, setRelationships] = useState<PersonRelationship[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-relationships"); return saved ? JSON.parse(saved) as PersonRelationship[] : initialRelationships; } catch { return initialRelationships; }
+    try { const saved = localStorage.getItem("famside-demo-relationships"); return readStoredArray<PersonRelationship>(saved, initialRelationships); } catch { return initialRelationships; }
   });
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
@@ -109,7 +127,7 @@ function App() {
 
   function saveCaseWorkspace(item: CaseWorkspace) {
     setCaseWorkspace(item);
-    localStorage.setItem("famside-demo-case", JSON.stringify(item));
+    safeSetItem("famside-demo-case", JSON.stringify(item));
     setNotice("Case workspace saved to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
   }
@@ -117,7 +135,7 @@ function App() {
   function addTimeline(item: Omit<TimelineItem, "id">) {
     const next = [{ ...item, id: Date.now() }, ...timeline];
     setTimeline(next);
-    localStorage.setItem("famside-demo-timeline", JSON.stringify(next));
+    safeSetItem("famside-demo-timeline", JSON.stringify(next));
     setShowAddEvent(false);
     setNotice("Timeline entry added to this browser's local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -126,7 +144,7 @@ function App() {
   function addDocument(item: Omit<DocumentItem, "id">) {
     const next = [{ ...item, id: Date.now() }, ...documents];
     setDocuments(next);
-    localStorage.setItem("famside-demo-documents", JSON.stringify(next));
+    safeSetItem("famside-demo-documents", JSON.stringify(next));
     setShowAddDocument(false);
     setNotice("Document inventory item added to this browser's local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -135,7 +153,7 @@ function App() {
   function addParticipant(item: Omit<CaseParticipant, "id">) {
     const next = [{ ...item, id: Date.now() }, ...participants];
     setParticipants(next);
-    localStorage.setItem("famside-demo-participants", JSON.stringify(next));
+    safeSetItem("famside-demo-participants", JSON.stringify(next));
     setShowAddParticipant(false);
     setNotice("Case participant added to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -144,7 +162,7 @@ function App() {
   function addRelationship(item: Omit<PersonRelationship, "id">) {
     const next = [{ ...item, id: Date.now() }, ...relationships];
     setRelationships(next);
-    localStorage.setItem("famside-demo-relationships", JSON.stringify(next));
+    safeSetItem("famside-demo-relationships", JSON.stringify(next));
     setShowAddRelationship(false);
     setNotice("Relationship saved to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -153,7 +171,7 @@ function App() {
   function addDiscrepancy(item: Omit<DiscrepancyItem, "id" | "createdAt">) {
     const next = [{ ...item, id: Date.now(), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
     setDiscrepancies(next);
-    localStorage.setItem("famside-demo-discrepancies", JSON.stringify(next));
+    safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
     setNotice("Discrepancy item saved to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
   }
@@ -161,7 +179,7 @@ function App() {
   function updateDiscrepancyStatus(id: number, status: DiscrepancyStatus, resolution: string) {
     const next = discrepancies.map((item) => item.id === id ? { ...item, status, resolution } : item);
     setDiscrepancies(next);
-    localStorage.setItem("famside-demo-discrepancies", JSON.stringify(next));
+    safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
   }
 
   function exportDemoData() {
@@ -293,7 +311,7 @@ function AddEventModal({ onClose, onSave, documents }: { onClose: () => void; on
   const [source, setSource] = useState("");
   const [sourceDocumentId, setSourceDocumentId] = useState("");
   const [detail, setDetail] = useState("");
-  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || (!sourceDocumentId && !source.trim())) return; const linkedDocument = documents.find((doc) => doc.id === Number(sourceDocumentId)); onSave({ title: title.trim(), date, category, status, source: linkedDocument ? `${linkedDocument.title} · inventory record` : source.trim(), sourceDocumentId: linkedDocument?.id ?? null, detail: detail.trim() }); }
+  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || (!sourceDocumentId && !source.trim())) return; const linkedDocument = documents.find((doc) => doc.id === Number(sourceDocumentId)); onSave({ title: title.trim(), date, category, status, source: source.trim() || (linkedDocument ? `${linkedDocument.title} · inventory record` : ""), sourceDocumentId: linkedDocument?.id ?? null, detail: detail.trim() }); }
   return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Link an inventory document (optional)<select value={sourceDocumentId} onChange={(e) => setSourceDocumentId(e.target.value)}><option value="">No inventory link — use a source label below</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title} · {doc.type}</option>)}</select><span className="field-help">Linking a document creates a direct relationship to its inventory record. It does not verify the document contents.</span></label><label>Source label {sourceDocumentId ? "(optional when linked)" : ""}<input required={!sourceDocumentId} value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic family note" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
 }
 
