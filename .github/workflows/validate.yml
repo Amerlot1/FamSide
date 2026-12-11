@@ -20,6 +20,12 @@ jobs:
         run: npm run validate:fixture
       - name: Run behavioral case-storage tests
         run: npm test
+      - name: Install browser test tooling
+        run: npm install --no-save @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser-level case isolation tests
+        run: npm run test:browser
       - name: Check case-scoped storage wiring
         run: npm run validate:case-storage
       - name: Build application
