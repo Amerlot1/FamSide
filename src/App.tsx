@@ -322,7 +322,7 @@ function App() {
           <div className="prototype-banner"><LockKeyhole size={16} /><span><strong>Prototype mode.</strong> All example records are fictional. Do not enter real child-welfare or confidential information.</span><button aria-label="Dismiss warning" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={15} /></button></div>
 
           {section === "Family evidence" && <FamilyEvidenceView />}
-          {section === "Intake & screening records" && <IntakeScreeningRecords key={caseWorkspace.caseId} caseId={caseWorkspace.caseId} documents={documents} />}
+          {section === "Intake & screening records" && <IntakeScreeningRecords key={caseWorkspace.caseId} caseId={caseWorkspace.caseId} documents={documents} onAddTimeline={(item) => { addTimeline(item); setSection("Timeline"); }} />}
           {section === "Source comparison" && <SourceComparisonWorkbench key={caseWorkspace.caseId} caseId={caseWorkspace.caseId} />}
           {section === "Case workspace" && <CaseWorkspaceView value={caseWorkspace} onSave={saveCaseWorkspace} participantCount={participants.length} eventCount={timeline.length} documentCount={documents.length} />}
 
