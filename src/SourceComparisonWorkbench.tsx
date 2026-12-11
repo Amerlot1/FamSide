@@ -19,6 +19,18 @@ const cardStyle: React.CSSProperties = { border: "1px solid var(--border, #e1e4e
 const sectionStyle: React.CSSProperties = { display: "grid", gap: 14 };
 const buttonStyle: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 7, border: "1px solid var(--border, #d9dce3)", borderRadius: 8, padding: "9px 12px", background: "var(--surface, #fff)", color: "inherit", font: "inherit", cursor: "pointer" };
 
+function readStoredArray<T>(raw: string | null, fallback: T[]): T[] {
+  if (!raw) return fallback;
+  try { const parsed: unknown = JSON.parse(raw); return Array.isArray(parsed) ? parsed as T[] : fallback; } catch { return fallback; }
+}
+function safeSetItem(key: string, value: string): boolean {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function createRecordId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+}
 function Field({ label, value, onChange, placeholder, multiline = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; multiline?: boolean }) {
   return <label style={{ display: "block", minWidth: 0 }}><span style={labelStyle}>{label}</span>{multiline ? <textarea rows={3} style={{ ...inputStyle, resize: "vertical" }} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} /> : <input style={inputStyle} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} />}</label>;
 }
@@ -29,10 +41,10 @@ function SelectField({ label, value, options, onChange }: { label: string; value
 export default function SourceComparisonWorkbench() {
   const [tab, setTab] = useState("Compare records");
   const [sources, setSources] = useState<SourceRecord[]>(() => {
-    try { return JSON.parse(localStorage.getItem("famside-demo-source-comparison-sources") || "[]") as SourceRecord[]; } catch { return []; }
+    return readStoredArray<SourceRecord>(localStorage.getItem("famside-demo-source-comparison-sources"), []);
   });
   const [comparisons, setComparisons] = useState<Comparison[]>(() => {
-    try { return JSON.parse(localStorage.getItem("famside-demo-source-comparison-items") || "[]") as Comparison[]; } catch { return []; }
+    return readStoredArray<Comparison>(localStorage.getItem("famside-demo-source-comparison-items"), []);
   });
   const [sourceDraft, setSourceDraft] = useState<SourceRecord>({ id: "", title: "", kind: sourceKinds[0], author: "", eventDate: "", entryDate: "", receivedDate: "", version: "1", location: "", note: "" });
   const [draft, setDraft] = useState<Comparison>({ id: "", issue: "", exactStatement: "", sourceId: "", attribution: "Not yet determined", classification: classifications[0], familyEvidence: "", missingSource: "", effect: "", priority: "Medium", status: "Open", remedy: "" });
@@ -43,16 +55,16 @@ export default function SourceComparisonWorkbench() {
   const selectedSource = sources.find(s => s.id === draft.sourceId);
   const highPriority = comparisons.filter(item => item.priority === "High" && item.status !== "Resolved").length;
   const updateDraft = (key: keyof Comparison, value: string) => setDraft(current => ({ ...current, [key]: value }));
-  const persistSources = (next: SourceRecord[]) => { setSources(next); localStorage.setItem("famside-demo-source-comparison-sources", JSON.stringify(next)); };
-  const persistComparisons = (next: Comparison[]) => { setComparisons(next); localStorage.setItem("famside-demo-source-comparison-items", JSON.stringify(next)); };
+  const persistSources = (next: SourceRecord[]) => { setSources(next); safeSetItem("famside-demo-source-comparison-sources", JSON.stringify(next)); };
+  const persistComparisons = (next: Comparison[]) => { setComparisons(next); safeSetItem("famside-demo-source-comparison-items", JSON.stringify(next)); };
   const saveSource = () => {
     if (!sourceDraft.title.trim()) { setNotice("Enter a source title before saving."); return; }
-    const item = { ...sourceDraft, id: sourceDraft.id || String(Date.now()) };
+    const item = { ...sourceDraft, id: sourceDraft.id || createRecordId() };
     persistSources([item, ...sources]); setSourceDraft({ id: "", title: "", kind: sourceKinds[0], author: "", eventDate: "", entryDate: "", receivedDate: "", version: "1", location: "", note: "" }); setNotice("Source inventory item saved locally.");
   };
   const saveComparison = () => {
     if (!draft.issue.trim() || !draft.exactStatement.trim()) { setNotice("Add an issue label and the exact statement or claim before saving."); return; }
-    persistComparisons([{ ...draft, id: draft.id || String(Date.now()) }, ...comparisons]); setDraft({ id: "", issue: "", exactStatement: "", sourceId: "", attribution: "Not yet determined", classification: classifications[0], familyEvidence: "", missingSource: "", effect: "", priority: "Medium", status: "Open", remedy: "" }); setNotice("Comparison item saved locally.");
+    persistComparisons([{ ...draft, id: draft.id || createRecordId() }, ...comparisons]); setDraft({ id: "", issue: "", exactStatement: "", sourceId: "", attribution: "Not yet determined", classification: classifications[0], familyEvidence: "", missingSource: "", effect: "", priority: "Medium", status: "Open", remedy: "" }); setNotice("Comparison item saved locally.");
   };
   const correctionDraft = useMemo(() => [
     "Subject: Request to correct or supplement a case record",
@@ -93,11 +105,11 @@ export default function SourceComparisonWorkbench() {
     "Make a concise contradiction packet with an index and source-linked exhibits."
   ];
   const toggleChecked = (item: string) => setChecked(old => old.includes(item) ? old.filter(x => x !== item) : [...old, item]);
-  const downloadText = (filename: string, text: string) => {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const downloadText = (filename: string, text: string, mimeType = "text/plain;charset=utf-8") => {
+    const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = filename; anchor.click(); URL.revokeObjectURL(url);
   };
-  const exportRegister = () => downloadText("famside-source-comparison-register.json", JSON.stringify({ schemaVersion: "1.0", exportedAt: new Date().toISOString(), mode: "browser-local-prototype", sources, comparisons, checkedPreservationSteps: checked, limitations: ["Export is not a secure backup.", "A missing record is not proof that an event did not happen.", "A source reference does not establish authenticity or truth."] }, null, 2));
+  const exportRegister = () => downloadText("famside-source-comparison-register.json", JSON.stringify({ schemaVersion: "1.0", exportedAt: new Date().toISOString(), mode: "browser-local-prototype", sources, comparisons, checkedPreservationSteps: checked, limitations: ["Export is not a secure backup.", "A missing record is not proof that an event did not happen.", "A source reference does not establish authenticity or truth."] }, null, 2), "application/json;charset=utf-8");
 
   return <div style={{ display: "grid", gap: 18 }}>
     <div className="page-heading"><div><div className="eyebrow">RECORD REVIEW · SOURCE TRACEABILITY</div><h1>Source comparison</h1><p>Compare what a record says with its underlying source and independent supporting material—without turning gaps into conclusions.</p></div><button className="primary-button" onClick={exportRegister}><Archive size={16} /> Export register</button></div>
