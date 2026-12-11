@@ -93,6 +93,20 @@ function caseStorageKey(key: string, caseId: string): string {
   return `${key}:case:${encodeURIComponent(caseId)}`;
 }
 
+function getStoredCaseId(): string {
+  try {
+    const raw = localStorage.getItem("famside-demo-case");
+    if (!raw) return initialCase.caseId;
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && "caseId" in parsed && typeof parsed.caseId === "string" && parsed.caseId.trim()) {
+      return parsed.caseId;
+    }
+  } catch {
+    // Fall back to the synthetic demo case if the workspace record is malformed.
+  }
+  return initialCase.caseId;
+}
+
 function readCaseStoredArray<T>(key: string, caseId: string, fallback: T[]): T[] {
   try {
     const scoped = localStorage.getItem(caseStorageKey(key, caseId));
@@ -122,22 +136,22 @@ function App() {
   });
   const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
     try {
-      return readCaseStoredArray<TimelineItem>("famside-demo-timeline", initialCase.caseId, initialTimeline);
+      return readCaseStoredArray<TimelineItem>("famside-demo-timeline", getStoredCaseId(), initialTimeline);
     } catch { return initialTimeline; }
   });
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
     try {
-      return readCaseStoredArray<DocumentItem>("famside-demo-documents", initialCase.caseId, initialDocuments);
+      return readCaseStoredArray<DocumentItem>("famside-demo-documents", getStoredCaseId(), initialDocuments);
     } catch { return initialDocuments; }
   });
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
-    return readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", initialCase.caseId, [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]);
+    return readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", getStoredCaseId(), [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]);
   });
   const [participants, setParticipants] = useState<CaseParticipant[]>(() => {
-    return readCaseStoredArray<CaseParticipant>("famside-demo-participants", initialCase.caseId, initialParticipants);
+    return readCaseStoredArray<CaseParticipant>("famside-demo-participants", getStoredCaseId(), initialParticipants);
   });
   const [relationships, setRelationships] = useState<PersonRelationship[]>(() => {
-    return readCaseStoredArray<PersonRelationship>("famside-demo-relationships", initialCase.caseId, initialRelationships);
+    return readCaseStoredArray<PersonRelationship>("famside-demo-relationships", getStoredCaseId(), initialRelationships);
   });
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
