@@ -1,16 +1,18 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { caseStorageKey, getStoredCaseId, readCaseStoredArray, safeSetItem } from "./caseStorage.js";
 import LegalReferenceLibrary from "./LegalReferenceLibrary";
 import ComplianceRuleWorkbench from "./ComplianceRuleWorkbench";
 import FamilyEvidenceView from "./FamilyEvidenceView";
 import SourceComparisonWorkbench from "./SourceComparisonWorkbench";
+import IntakeScreeningRecords from "./IntakeScreeningRecords";
 import {
-  Activity, Archive, BookOpen, CalendarDays, CheckCircle2, ChevronDown,
+  Activity, Archive, BookOpen, CalendarDays, CheckCircle2,
   CircleHelp, ClipboardList, FileText, FolderOpen, HeartHandshake,
   LayoutDashboard, LockKeyhole, Menu, Plus, Search, Settings2, ShieldCheck,
   Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot, GitCompareArrows
 } from "lucide-react";
 
-type Section = "Overview" | "Family evidence" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "Source comparison" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library" | "Compliance rules";
+type Section = "Overview" | "Intake & screening records" | "Family evidence" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "Source comparison" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library" | "Compliance rules";
 type CaseStatus = "Planning" | "Active" | "On hold" | "Closed" | "Unknown";
 type CaseWorkspace = { caseId: string; label: string; jurisdiction: string; county: string; status: CaseStatus; openedDate: string; reviewDate: string; summary: string; sourceNote: string };
 type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
@@ -46,12 +48,17 @@ const initialRelationships: PersonRelationship[] = [
   { id: 201, fromParticipantId: 101, toParticipantId: 102, relationshipType: "Caregiver for", effectiveFrom: "2025-04-24", effectiveTo: "", sourceNote: "Synthetic relationship example; not a verified finding." },
 ];
 
+const initialDiscrepancies: DiscrepancyItem[] = [
+  { id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" },
+];
+
 const initialCase: CaseWorkspace = { caseId: "FAMSIDE-DEMO-CASE-0001", label: "Family Case — Demo", jurisdiction: "Washington", county: "Example County (fictional)", status: "Active", openedDate: "2025-04-01", reviewDate: "", summary: "Synthetic workspace to demonstrate case-centered organization. No real case information is represented.", sourceNote: "All values are fictional demo data; no agency record has been verified." };
 
 const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Overview", icon: LayoutDashboard, group: "WORKSPACE" },
   { label: "Case workspace", icon: FolderOpen, group: "WORKSPACE" },
   { label: "Family evidence", icon: HeartHandshake, group: "WORKSPACE" },
+  { label: "Intake & screening records", icon: FileText, group: "WORKSPACE" },
   { label: "Timeline", icon: Activity, group: "WORKSPACE" },
   { label: "Documents", icon: FolderOpen, group: "WORKSPACE" },
   { label: "Discrepancy register", icon: CircleHelp, group: "WORKSPACE" },
@@ -64,6 +71,12 @@ const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Compliance rules", icon: ShieldCheck, group: "RECORDS & OVERSIGHT" },
 ];
 
+function createRecordId<T extends { id: number }>(records: T[]): number {
+  let candidate = Date.now();
+  while (records.some((record) => record.id === candidate)) candidate += 1;
+  return candidate;
+}
+
 function statusClass(status: string) {
   return status.toLowerCase().replace(/ /g, "-");
 }
@@ -73,27 +86,51 @@ function App() {
   const [caseWorkspace, setCaseWorkspace] = useState<CaseWorkspace>(() => {
     try { const saved = localStorage.getItem("famside-demo-case"); return saved ? { ...initialCase, ...JSON.parse(saved) as Partial<CaseWorkspace> } : initialCase; } catch { return initialCase; }
   });
+  const [knownCases, setKnownCases] = useState<CaseWorkspace[]>(() => {
+    try {
+      const saved = localStorage.getItem("famside-case-registry");
+      const parsed = saved ? JSON.parse(saved) as CaseWorkspace[] : [];
+      const active = (() => { try { const raw = localStorage.getItem("famside-demo-case"); return raw ? { ...initialCase, ...JSON.parse(raw) as Partial<CaseWorkspace> } : initialCase; } catch { return initialCase; } })();
+      const combined = [...parsed.filter((item) => item && item.caseId !== active.caseId), active];
+      return combined.length ? combined : [initialCase];
+    } catch { return [initialCase]; }
+  });
   const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
     try {
-      const saved = localStorage.getItem("famside-demo-timeline");
-      return saved ? JSON.parse(saved) as TimelineItem[] : initialTimeline;
+      return readCaseStoredArray<TimelineItem>("famside-demo-timeline", getStoredCaseId(), initialTimeline);
     } catch { return initialTimeline; }
   });
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
     try {
-      const saved = localStorage.getItem("famside-demo-documents");
-      return saved ? JSON.parse(saved) as DocumentItem[] : initialDocuments;
+      return readCaseStoredArray<DocumentItem>("famside-demo-documents", getStoredCaseId(), initialDocuments);
     } catch { return initialDocuments; }
   });
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-discrepancies"); return saved ? JSON.parse(saved) as DiscrepancyItem[] : [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]; } catch { return []; }
+    return readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", getStoredCaseId(), initialDiscrepancies);
   });
   const [participants, setParticipants] = useState<CaseParticipant[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-participants"); return saved ? JSON.parse(saved) as CaseParticipant[] : initialParticipants; } catch { return initialParticipants; }
+    return readCaseStoredArray<CaseParticipant>("famside-demo-participants", getStoredCaseId(), initialParticipants);
   });
   const [relationships, setRelationships] = useState<PersonRelationship[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-relationships"); return saved ? JSON.parse(saved) as PersonRelationship[] : initialRelationships; } catch { return initialRelationships; }
+    return readCaseStoredArray<PersonRelationship>("famside-demo-relationships", getStoredCaseId(), initialRelationships);
   });
+
+  // Reload every case-owned collection when the active workspace ID changes.
+  // Demo fixtures are defaults only for the original synthetic case; a different
+  // case starts empty unless it already has its own scoped records.
+  useEffect(() => {
+    const isDemoCase = caseWorkspace.caseId === initialCase.caseId;
+    setTimeline(readCaseStoredArray<TimelineItem>("famside-demo-timeline", caseWorkspace.caseId, isDemoCase ? initialTimeline : []));
+    setDocuments(readCaseStoredArray<DocumentItem>("famside-demo-documents", caseWorkspace.caseId, isDemoCase ? initialDocuments : []));
+    setDiscrepancies(readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", caseWorkspace.caseId, isDemoCase ? initialDiscrepancies : []));
+    setParticipants(readCaseStoredArray<CaseParticipant>("famside-demo-participants", caseWorkspace.caseId, isDemoCase ? initialParticipants : []));
+    setRelationships(readCaseStoredArray<PersonRelationship>("famside-demo-relationships", caseWorkspace.caseId, isDemoCase ? initialRelationships : []));
+    setShowAddEvent(false);
+    setShowAddDocument(false);
+    setShowAddDiscrepancy(false);
+    setShowAddParticipant(false);
+    setShowAddRelationship(false);
+  }, [caseWorkspace.caseId]);
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
   const [showAddDocument, setShowAddDocument] = useState(false);
@@ -107,61 +144,117 @@ function App() {
     [item.title, item.detail, item.category, item.status, item.source].join(" ").toLowerCase().includes(query.toLowerCase())
   ).sort((a, b) => b.date.localeCompare(a.date)), [timeline, query]);
 
+  function persistCaseRegistry(items: CaseWorkspace[]) {
+    const saved = safeSetItem("famside-case-registry", JSON.stringify(items));
+    if (!saved) setNotice("Case list could not be saved. Browser storage may be unavailable or full.");
+    return saved;
+  }
+
+  function switchCase(caseId: string) {
+    if (caseId === caseWorkspace.caseId) return;
+    const nextCase = knownCases.find((item) => item.caseId === caseId);
+    if (!nextCase) return;
+    const updatedCases = [...knownCases.filter((item) => item.caseId !== caseWorkspace.caseId), caseWorkspace];
+    persistCaseRegistry(updatedCases);
+    if (!safeSetItem("famside-demo-case", JSON.stringify(nextCase))) {
+      setNotice("Could not switch cases because browser storage is unavailable or full.");
+      return;
+    }
+    setKnownCases(updatedCases);
+    setCaseWorkspace(nextCase);
+    setSection("Overview");
+    setNotice(`Switched to ${nextCase.label}. Records are loaded from that case's browser-local storage.`);
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
+  function createCase() {
+    const label = window.prompt("Name this new family case (use a fictional name for testing):");
+    if (!label || !label.trim()) return;
+    const jurisdiction = window.prompt("Jurisdiction (for example, Washington):", "Washington") || "Washington";
+    const county = window.prompt("County or location (optional):", "") || "";
+    const caseId = `FAMSIDE-CASE-${Date.now().toString(36).toUpperCase()}`;
+    const nextCase: CaseWorkspace = {
+      caseId, label: label.trim(), jurisdiction: jurisdiction.trim() || "Unknown", county: county.trim(),
+      status: "Planning", openedDate: new Date().toISOString().slice(0, 10), reviewDate: "",
+      summary: "New workspace. Add only verified information and preserve source references.",
+      sourceNote: "Created in the local FamSide prototype; not an official case identifier."
+    };
+    const updatedCases = [...knownCases.filter((item) => item.caseId !== caseWorkspace.caseId), caseWorkspace, nextCase];
+    if (!safeSetItem("famside-demo-case", JSON.stringify(nextCase))) {
+      setNotice("Could not create the case because browser storage is unavailable or full.");
+      return;
+    }
+    persistCaseRegistry(updatedCases);
+    setKnownCases(updatedCases);
+    setCaseWorkspace(nextCase);
+    setSection("Overview");
+    setNotice("New case created in this browser's local demo storage. Its case-owned collections start empty.");
+    window.setTimeout(() => setNotice(""), 3500);
+  }
+
   function saveCaseWorkspace(item: CaseWorkspace) {
+    const saved = safeSetItem("famside-demo-case", JSON.stringify(item));
+    if (!saved) {
+      setNotice("Save failed: browser storage is unavailable or full. Your changes may not persist; export or copy them before leaving.");
+      return;
+    }
     setCaseWorkspace(item);
-    localStorage.setItem("famside-demo-case", JSON.stringify(item));
+    const updatedCases = [...knownCases.filter((existing) => existing.caseId !== item.caseId), item];
+    setKnownCases(updatedCases);
+    persistCaseRegistry(updatedCases);
     setNotice("Case workspace saved to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addTimeline(item: Omit<TimelineItem, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...timeline];
+    const next = [{ ...item, id: createRecordId(timeline) }, ...timeline];
     setTimeline(next);
-    localStorage.setItem("famside-demo-timeline", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-timeline", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddEvent(false);
-    setNotice("Timeline entry added to this browser's local demo storage.");
+    setNotice(saved ? "Timeline entry added to this browser's local demo storage." : "Timeline entry added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addDocument(item: Omit<DocumentItem, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...documents];
+    const next = [{ ...item, id: createRecordId(documents) }, ...documents];
     setDocuments(next);
-    localStorage.setItem("famside-demo-documents", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-documents", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddDocument(false);
-    setNotice("Document inventory item added to this browser's local demo storage.");
+    setNotice(saved ? "Document inventory item added to this browser's local demo storage." : "Document item added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addParticipant(item: Omit<CaseParticipant, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...participants];
+    const next = [{ ...item, id: createRecordId(participants) }, ...participants];
     setParticipants(next);
-    localStorage.setItem("famside-demo-participants", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-participants", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddParticipant(false);
-    setNotice("Case participant added to this browser’s local demo storage.");
+    setNotice(saved ? "Case participant added to this browser’s local demo storage." : "Participant added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addRelationship(item: Omit<PersonRelationship, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...relationships];
+    const next = [{ ...item, id: createRecordId(relationships) }, ...relationships];
     setRelationships(next);
-    localStorage.setItem("famside-demo-relationships", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-relationships", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddRelationship(false);
-    setNotice("Relationship saved to this browser’s local demo storage.");
+    setNotice(saved ? "Relationship saved to this browser’s local demo storage." : "Relationship saved for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addDiscrepancy(item: Omit<DiscrepancyItem, "id" | "createdAt">) {
-    const next = [{ ...item, id: Date.now(), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
+    const next = [{ ...item, id: createRecordId(discrepancies), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
     setDiscrepancies(next);
-    localStorage.setItem("famside-demo-discrepancies", JSON.stringify(next));
-    setNotice("Discrepancy item saved to this browser’s local demo storage.");
+    const saved = safeSetItem(caseStorageKey("famside-demo-discrepancies", caseWorkspace.caseId), JSON.stringify(next));
+    setNotice(saved ? "Discrepancy item saved to this browser’s local demo storage." : "Discrepancy saved for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function updateDiscrepancyStatus(id: number, status: DiscrepancyStatus, resolution: string) {
     const next = discrepancies.map((item) => item.id === id ? { ...item, status, resolution } : item);
     setDiscrepancies(next);
-    localStorage.setItem("famside-demo-discrepancies", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-discrepancies", caseWorkspace.caseId), JSON.stringify(next));
+    if (!saved) setNotice("Status change is session-only because browser storage failed; it may not persist.");
   }
 
   function exportDemoData() {
@@ -187,8 +280,14 @@ function App() {
         </div>
         <div className="case-switcher">
           <div className="case-avatar">FC</div>
-          <div className="case-switcher-copy"><strong>{caseWorkspace.label}</strong><span>{caseWorkspace.jurisdiction} · Demo workspace</span></div>
-          <ChevronDown size={16} className="muted-icon" />
+          <div className="case-switcher-copy" style={{ minWidth: 0, flex: 1 }}>
+            <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>{caseWorkspace.label}</strong>
+            <span>{caseWorkspace.jurisdiction} · Local workspace</span>
+            <select aria-label="Switch family case" value={caseWorkspace.caseId} onChange={(event) => switchCase(event.target.value)} style={{ width: "100%", marginTop: 7, padding: "5px 6px", border: "1px solid var(--border, #d9dee7)", borderRadius: 6, background: "var(--surface, #fff)", color: "inherit", fontSize: 12 }}>
+              {knownCases.map((item) => <option key={item.caseId} value={item.caseId}>{item.label}</option>)}
+            </select>
+          </div>
+          <button className="icon-button" aria-label="Create new family case" title="Create new family case" onClick={createCase}><Plus size={17} /></button>
         </div>
         <nav aria-label="Main navigation">
           {groups.map((group) => (
@@ -223,7 +322,8 @@ function App() {
           <div className="prototype-banner"><LockKeyhole size={16} /><span><strong>Prototype mode.</strong> All example records are fictional. Do not enter real child-welfare or confidential information.</span><button aria-label="Dismiss warning" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={15} /></button></div>
 
           {section === "Family evidence" && <FamilyEvidenceView />}
-          {section === "Source comparison" && <SourceComparisonWorkbench />}
+          {section === "Intake & screening records" && <IntakeScreeningRecords key={caseWorkspace.caseId} caseId={caseWorkspace.caseId} documents={documents} onAddTimeline={(item) => { addTimeline(item); setSection("Timeline"); }} />}
+          {section === "Source comparison" && <SourceComparisonWorkbench key={caseWorkspace.caseId} caseId={caseWorkspace.caseId} />}
           {section === "Case workspace" && <CaseWorkspaceView value={caseWorkspace} onSave={saveCaseWorkspace} participantCount={participants.length} eventCount={timeline.length} documentCount={documents.length} />}
 
           {section === "Overview" && <>
@@ -258,9 +358,9 @@ function App() {
           {section === "People" && <section className="panel full-panel"><div className="page-heading compact"><div><div className="eyebrow">CASE PARTICIPANTS · RELATIONSHIP HISTORY</div><h1>People & relationships</h1><p>Track each person’s role in this case and the period it applies. A role is case-specific and may change over time.</p></div><button className="primary-button" onClick={() => setShowAddParticipant(true)}><Plus size={17} /> Add participant</button></div><div className="discrepancy-callout"><ShieldCheck size={17} /><span>Use fictional names only in this prototype. Record the source or basis for a role; do not treat an unverified label as an official finding.</span></div><div className="participant-grid">{participants.map((person) => <article className="participant-card" key={person.id}><div className="participant-card-heading"><div className="participant-avatar"><Users size={18} /></div><div><h2>{person.displayName}</h2><span>{person.role}</span></div></div><dl><div><dt>Relationship to child</dt><dd>{person.relationshipToChild || "Not specified"}</dd></div><div><dt>Role effective from</dt><dd>{person.effectiveFrom || "Unknown"}</dd></div><div><dt>Role effective to</dt><dd>{person.effectiveTo || "Current / not recorded"}</dd></div></dl>{person.sourceNote && <div className="participant-source"><strong>Source / basis note</strong><p>{person.sourceNote}</p></div>}</article>)}</div>{participants.length === 0 && <div className="empty-state"><Users size={22} /><strong>No participants added</strong><span>Add a synthetic participant to begin mapping case roles.</span></div>}<section className="panel relationship-panel"><div className="panel-heading"><div><h2>Relationship register</h2><p>Explicit links between case participants, with dates and source notes</p></div><button className="secondary-button" onClick={() => setShowAddRelationship(true)}><Plus size={15} /> Add relationship</button></div>{relationships.length ? <div className="relationship-list">{relationships.map((rel) => { const from = participants.find((person) => person.id === rel.fromParticipantId); const to = participants.find((person) => person.id === rel.toParticipantId); return <article className="relationship-row" key={rel.id}><div><strong>{from?.displayName || "Unknown participant"}</strong><span>{rel.relationshipType}</span><strong>{to?.displayName || "Unknown participant"}</strong></div><p>{rel.effectiveFrom || "Start date unknown"} — {rel.effectiveTo || "End date not recorded"}</p><small>{rel.sourceNote}</small></article>; })}</div> : <div className="empty-state"><Users size={22} /><strong>No relationships recorded</strong><span>Add a relationship and identify the source or basis.</span></div>}</section><p className="participant-footnote">Prototype limitation: participants and relationships are stored in this browser only. These are case-participant links, not a persistent cross-case person master index. Identity matching, case membership constraints, permissions, and durable role-change audit remain future work.</p></section>}
 
           {section === "Reference library" && <LegalReferenceLibrary />}
-          {section === "Compliance rules" && <ComplianceRuleWorkbench timeline={timeline} documents={documents} />}
+          {section === "Compliance rules" && <ComplianceRuleWorkbench key={caseWorkspace.caseId} caseId={caseWorkspace.caseId} timeline={timeline} documents={documents} />}
 
-          {section !== "Overview" && section !== "Family evidence" && section !== "Case workspace" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && section !== "Reference library" && section !== "Compliance rules" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
+          {section !== "Overview" && section !== "Intake & screening records" && section !== "Family evidence" && section !== "Case workspace" && section !== "Timeline" && section !== "Documents" && section !== "Discrepancy register" && section !== "People" && section !== "Reference library" && section !== "Compliance rules" && <section className="panel planned-panel"><div className="planned-icon"><Settings2 size={24} /></div><div className="eyebrow">PLANNED MODULE</div><h1>{section}</h1><p>This module is mapped in the FamSide roadmap but has not been implemented yet. The first prototype is focused on the dashboard, timeline, and document inventory.</p><button className="secondary-button" onClick={() => setSection("Overview")}>Return to overview</button></section>}
 
           <footer className="app-footer"><span>FamSide · Independent open-source project</span><span><LockKeyhole size={13} /> Local browser demo storage · Not production-secure</span></footer>
         </div>
@@ -293,7 +393,7 @@ function AddEventModal({ onClose, onSave, documents }: { onClose: () => void; on
   const [source, setSource] = useState("");
   const [sourceDocumentId, setSourceDocumentId] = useState("");
   const [detail, setDetail] = useState("");
-  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || (!sourceDocumentId && !source.trim())) return; const linkedDocument = documents.find((doc) => doc.id === Number(sourceDocumentId)); onSave({ title: title.trim(), date, category, status, source: linkedDocument ? `${linkedDocument.title} · inventory record` : source.trim(), sourceDocumentId: linkedDocument?.id ?? null, detail: detail.trim() }); }
+  function submit(e: FormEvent) { e.preventDefault(); if (!title.trim() || (!sourceDocumentId && !source.trim())) return; const linkedDocument = documents.find((doc) => doc.id === Number(sourceDocumentId)); onSave({ title: title.trim(), date, category, status, source: source.trim() || (linkedDocument ? `${linkedDocument.title} · inventory record` : ""), sourceDocumentId: linkedDocument?.id ?? null, detail: detail.trim() }); }
   return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"><div className="modal-heading"><div><div className="eyebrow">CASE CHRONOLOGY</div><h2 id="event-modal-title">Add timeline entry</h2></div><button className="icon-button" aria-label="Close modal" onClick={onClose}><X size={18} /></button></div><div className="modal-notice"><AlertCircle size={16} />Use synthetic information only. Include a source label, even if the source is a family note.</div><form onSubmit={submit}><label>Entry title<input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Short, neutral description" /></label><div className="form-grid"><label>Date<input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></label><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Family report</option><option>Agency record</option><option>Court</option><option>Placement</option><option>Education</option><option>Health</option><option>Service</option><option>Other</option></select></label></div><label>Record status<select value={status} onChange={(e) => setStatus(e.target.value as RecordStatus)}><option>Source states</option><option>Family-reported</option><option>Disputed</option><option>Unknown</option></select></label><label>Link an inventory document (optional)<select value={sourceDocumentId} onChange={(e) => setSourceDocumentId(e.target.value)}><option value="">No inventory link — use a source label below</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title} · {doc.type}</option>)}</select><span className="field-help">Linking a document creates a direct relationship to its inventory record. It does not verify the document contents.</span></label><label>Source label {sourceDocumentId ? "(optional when linked)" : ""}<input required={!sourceDocumentId} value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. DEMO-005 · Synthetic family note" /></label><label>Details<textarea value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="Describe what the source says; do not overstate conclusions." rows={3} /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit"><Plus size={16} /> Save entry</button></div></form></section></div>;
 }
 
