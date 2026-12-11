@@ -165,7 +165,8 @@ function App() {
   }
 
   function exportDemoData() {
-    const exportBundle = { schemaVersion: "1.1.0", exportedAt: new Date().toISOString(), application: "FamSide", mode: "synthetic-demo-local-storage", caseWorkspace, participants, relationships, timeline, documents, discrepancies, limitations: ["Browser-local prototype export; not a secure backup.", "Numeric record IDs are local demo identifiers, not official agency identifiers.", "Source links preserve provenance associations but do not establish authenticity or truth."] };\n    const blob = new Blob([JSON.stringify(exportBundle, null, 2)], { type: "application/json" });
+    const exportBundle = { schemaVersion: "1.1.0", exportedAt: new Date().toISOString(), application: "FamSide", mode: "synthetic-demo-local-storage", caseWorkspace, participants, relationships, timeline, documents, discrepancies, limitations: ["Browser-local prototype export; not a secure backup.", "Numeric record IDs are local demo identifiers, not official agency identifiers.", "Source links preserve provenance associations but do not establish authenticity or truth."] };
+    const blob = new Blob([JSON.stringify(exportBundle, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
