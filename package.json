@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "validate:fixture": "node scripts/validate-family-fixture.mjs",
     "validate:case-storage": "node scripts/validate-case-storage.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
