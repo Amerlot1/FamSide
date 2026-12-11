@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Archive, CheckCircle2, ClipboardCopy, FileText, GitCompareArrows, Plus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Archive, ClipboardCopy, FileText, Plus, ShieldCheck } from "lucide-react";
 
 type SourceRecord = {
   id: string; title: string; kind: string; author: string; eventDate: string; entryDate: string;
@@ -129,7 +129,7 @@ export default function SourceComparisonWorkbench() {
     {tab === "Compare records" && <div style={sectionStyle}>
       <div style={cardStyle}><h2 style={{ marginTop: 0 }}>Record-to-source comparison</h2><p style={{ color: "var(--muted, #5f6877)", fontSize: 13 }}>Enter the exact wording before interpreting it. Use one item per distinct statement or discrepancy.</p><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
         <Field label="Issue label *" value={draft.issue} onChange={v => updateDraft("issue", v)} placeholder="e.g., date of contact / notice" />
-        <SelectField label="Linked source" value={draft.sourceId} options={["", ...sources.map(s => s.id)]} onChange={v => updateDraft("sourceId", v)} />
+        <label style={{ display: "block", minWidth: 0 }}><span style={labelStyle}>Linked source</span><select style={inputStyle} value={draft.sourceId} onChange={e => updateDraft("sourceId", e.target.value)}><option value="">No source linked yet</option>{sources.map(s => <option key={s.id} value={s.id}>{s.title} · {s.kind}</option>)}</select></label>
         <SelectField label="Classification" value={draft.classification} options={classifications} onChange={v => updateDraft("classification", v)} />
         <SelectField label="Attribution / statement type" value={draft.attribution} options={["Not yet determined", "Direct observation", "Exact quotation", "Summary of another source", "Opinion / assessment", "Hearsay / attributed information", "Family-reported", "Unknown"]} onChange={v => updateDraft("attribution", v)} />
         <SelectField label="Priority (relevance, not credibility)" value={draft.priority} options={priorities} onChange={v => updateDraft("priority", v)} />
