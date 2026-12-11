@@ -2,14 +2,15 @@ import { useMemo, useState, type FormEvent } from "react";
 import LegalReferenceLibrary from "./LegalReferenceLibrary";
 import ComplianceRuleWorkbench from "./ComplianceRuleWorkbench";
 import FamilyEvidenceView from "./FamilyEvidenceView";
+import SourceComparisonWorkbench from "./SourceComparisonWorkbench";
 import {
   Activity, Archive, BookOpen, CalendarDays, CheckCircle2, ChevronDown,
   CircleHelp, ClipboardList, FileText, FolderOpen, HeartHandshake,
   LayoutDashboard, LockKeyhole, Menu, Plus, Search, Settings2, ShieldCheck,
-  Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot
+  Users, X, Upload, ArrowUpRight, AlertCircle, CircleDot, GitCompareArrows
 } from "lucide-react";
 
-type Section = "Overview" | "Family evidence" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library" | "Compliance rules";
+type Section = "Overview" | "Family evidence" | "Case workspace" | "Timeline" | "Documents" | "Discrepancy register" | "Source comparison" | "People" | "Case plan" | "Court & deadlines" | "Records requests" | "Reference library" | "Compliance rules";
 type CaseStatus = "Planning" | "Active" | "On hold" | "Closed" | "Unknown";
 type CaseWorkspace = { caseId: string; label: string; jurisdiction: string; county: string; status: CaseStatus; openedDate: string; reviewDate: string; summary: string; sourceNote: string };
 type RecordStatus = "Source states" | "Family-reported" | "Disputed" | "Unknown";
@@ -54,6 +55,7 @@ const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Timeline", icon: Activity, group: "WORKSPACE" },
   { label: "Documents", icon: FolderOpen, group: "WORKSPACE" },
   { label: "Discrepancy register", icon: CircleHelp, group: "WORKSPACE" },
+  { label: "Source comparison", icon: GitCompareArrows, group: "WORKSPACE" },
   { label: "People", icon: Users, group: "WORKSPACE" },
   { label: "Case plan", icon: ClipboardList, group: "CASE MANAGEMENT" },
   { label: "Court & deadlines", icon: CalendarDays, group: "CASE MANAGEMENT" },
@@ -220,6 +222,7 @@ function App() {
           <div className="prototype-banner"><LockKeyhole size={16} /><span><strong>Prototype mode.</strong> All example records are fictional. Do not enter real child-welfare or confidential information.</span><button aria-label="Dismiss warning" onClick={(e) => e.currentTarget.parentElement?.remove()}><X size={15} /></button></div>
 
           {section === "Family evidence" && <FamilyEvidenceView />}
+          {section === "Source comparison" && <SourceComparisonWorkbench />}
           {section === "Case workspace" && <CaseWorkspaceView value={caseWorkspace} onSave={saveCaseWorkspace} participantCount={participants.length} eventCount={timeline.length} documentCount={documents.length} />}
 
           {section === "Overview" && <>
