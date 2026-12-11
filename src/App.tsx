@@ -82,6 +82,13 @@ function safeSetItem(key: string, value: string): boolean {
     return false;
   }
 }
+
+function createRecordId<T extends { id: number }>(records: T[]): number {
+  let candidate = Date.now();
+  while (records.some((record) => record.id === candidate)) candidate += 1;
+  return candidate;
+}
+
 function statusClass(status: string) {
   return status.toLowerCase().replace(/ /g, "-");
 }
@@ -126,14 +133,18 @@ function App() {
   ).sort((a, b) => b.date.localeCompare(a.date)), [timeline, query]);
 
   function saveCaseWorkspace(item: CaseWorkspace) {
+    const saved = safeSetItem("famside-demo-case", JSON.stringify(item));
+    if (!saved) {
+      setNotice("Save failed: browser storage is unavailable or full. Your changes may not persist; export or copy them before leaving.");
+      return;
+    }
     setCaseWorkspace(item);
-    safeSetItem("famside-demo-case", JSON.stringify(item));
     setNotice("Case workspace saved to this browser’s local demo storage.");
     window.setTimeout(() => setNotice(""), 3500);
   }
 
   function addTimeline(item: Omit<TimelineItem, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...timeline];
+    const next = [{ ...item, id: createRecordId(timeline) }, ...timeline];
     setTimeline(next);
     safeSetItem("famside-demo-timeline", JSON.stringify(next));
     setShowAddEvent(false);
@@ -142,7 +153,7 @@ function App() {
   }
 
   function addDocument(item: Omit<DocumentItem, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...documents];
+    const next = [{ ...item, id: createRecordId(documents) }, ...documents];
     setDocuments(next);
     safeSetItem("famside-demo-documents", JSON.stringify(next));
     setShowAddDocument(false);
@@ -151,7 +162,7 @@ function App() {
   }
 
   function addParticipant(item: Omit<CaseParticipant, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...participants];
+    const next = [{ ...item, id: createRecordId(participants) }, ...participants];
     setParticipants(next);
     safeSetItem("famside-demo-participants", JSON.stringify(next));
     setShowAddParticipant(false);
@@ -160,7 +171,7 @@ function App() {
   }
 
   function addRelationship(item: Omit<PersonRelationship, "id">) {
-    const next = [{ ...item, id: Date.now() }, ...relationships];
+    const next = [{ ...item, id: createRecordId(relationships) }, ...relationships];
     setRelationships(next);
     safeSetItem("famside-demo-relationships", JSON.stringify(next));
     setShowAddRelationship(false);
@@ -169,7 +180,7 @@ function App() {
   }
 
   function addDiscrepancy(item: Omit<DiscrepancyItem, "id" | "createdAt">) {
-    const next = [{ ...item, id: Date.now(), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
+    const next = [{ ...item, id: createRecordId(discrepancies), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
     setDiscrepancies(next);
     safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
     setNotice("Discrepancy item saved to this browser’s local demo storage.");
