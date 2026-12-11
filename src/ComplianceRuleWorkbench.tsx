@@ -55,23 +55,35 @@ const seedRules: RuleRecord[] = [
 ];
 const statuses: RuleStatus[] = ["Draft", "Needs verification", "Verified", "Active", "Superseded"];
 
+function readStoredArray<T>(raw: string | null, fallback: T[]): T[] {
+  if (!raw) return fallback;
+  try { const parsed: unknown = JSON.parse(raw); return Array.isArray(parsed) ? parsed as T[] : fallback; } catch { return fallback; }
+}
+function safeSetItem(key: string, value: string): boolean {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function createRecordId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+}
 export default function ComplianceRuleWorkbench({ timeline = [], documents = [] }: { timeline?: TimelineEvidence[]; documents?: DocumentEvidence[] }) {
   const [rules, setRules] = useState<RuleRecord[]>(() => {
-    try { const saved = localStorage.getItem(STORE_KEY); const parsed = saved ? JSON.parse(saved) as RuleRecord[] : [];
-      return parsed.length ? parsed : seedRules; } catch { return seedRules; }
+    const parsed = readStoredArray<RuleRecord>(localStorage.getItem(STORE_KEY), []);
+    return parsed.length ? parsed : seedRules;
   });
-  const [reviews, setReviews] = useState<EvidenceReview[]>(() => { try { return JSON.parse(localStorage.getItem(REVIEW_STORE_KEY) || "[]") as EvidenceReview[]; } catch { return []; } });
+  const [reviews, setReviews] = useState<EvidenceReview[]>(() => { return readStoredArray<EvidenceReview>(localStorage.getItem(REVIEW_STORE_KEY), []); });
   const [reviewingRule, setReviewingRule] = useState<RuleRecord | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [filter, setFilter] = useState("All statuses");
   const [notice, setNotice] = useState("");
   const filtered = useMemo(() => rules.filter(r => filter === "All statuses" || r.status === filter), [rules, filter]);
-  function persist(next: RuleRecord[]) { setRules(next); localStorage.setItem(STORE_KEY, JSON.stringify(next)); }
+  function persist(next: RuleRecord[]) { setRules(next); safeSetItem(STORE_KEY, JSON.stringify(next)); }
   function saveReview(review: Omit<EvidenceReview, "id" | "createdAt" | "status">) {
     const rule = rules.find(r => r.id === review.ruleId);
     const safeOutcome: ReviewOutcome = rule && (rule.status === "Verified" || rule.status === "Active") ? review.outcome : "Requires legal review";
-    const next: EvidenceReview = { ...review, outcome: safeOutcome, id: "REV-" + Date.now().toString(36).toUpperCase(), createdAt: new Date().toISOString(), status: rule && (rule.status === "Verified" || rule.status === "Active") ? "Human review draft" : "Blocked: rule not verified" };
-    const updated = [next, ...reviews]; setReviews(updated); localStorage.setItem(REVIEW_STORE_KEY, JSON.stringify(updated));
+    const next: EvidenceReview = { ...review, outcome: safeOutcome, id: "REV-" + createRecordId().toUpperCase(), createdAt: new Date().toISOString(), status: rule && (rule.status === "Verified" || rule.status === "Active") ? "Human review draft" : "Blocked: rule not verified" };
+    const updated = [next, ...reviews]; setReviews(updated); safeSetItem(REVIEW_STORE_KEY, JSON.stringify(updated));
     setReviewingRule(null); setNotice(next.status === "Blocked: rule not verified" ? "Review saved as Requires legal review because this rule is not verified. No compliance determination was made." : "Evidence review saved. This is a human-review flag, not a legal finding.");
   }
   function exportReviews() {
