@@ -58,7 +58,7 @@ export default function FamilyEvidenceView() {
         {isOpen && <div className="family-statement-details">
           <h3>Source references</h3>
           {statement.sourceRefs.length ? statement.sourceRefs.map((ref, i) => <button className="family-source-link" key={i} onClick={() => setSelectedSource(ref.documentId ?? ref.sourceId ?? null)}><FileText size={15}/><span>{sourceName(ref, data.documents, data.sourceRecords)}{ref.pinpoint ? <small>{ref.pinpoint}</small> : null}</span></button>) : <p className="family-muted">No source reference is attached. The status is not upgraded by the interface.</p>}
-          {explanation && <div className="family-explanation"><div><MessageSquareText size={15}/> Plain-language explanation <span className="review-status needs-review">{explanation.reviewState ?? "draft"}</span></div><p>{explanation.plainText ?? "No explanation text is supplied."}</p><small>This explanation is separate from the source statement. It does not replace or amend the original.</small></div>}
+          {explanation && <div className="family-explanation"><div><MessageSquareText size={15}/> Plain-language explanation <span className="review-status needs-review">{explanation.reviewState ?? "draft"}</span></div><p>{explanation.plainLanguage ?? explanation.text ?? "No explanation text is supplied."}</p><small>This explanation is separate from the source statement. It does not replace or amend the original.</small></div>}
         </div>}
       </article>;
     })}</div>}
