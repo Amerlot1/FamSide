@@ -113,7 +113,7 @@ export default function IntakeScreeningRecords({ caseId, documents = [], onAddTi
         </div>
         {item.statedOutcome && <p><strong>Source's stated outcome:</strong> {item.statedOutcome}</p>}
         <p><strong>Source / basis:</strong> {item.sourceBasis}</p>
-        {item.linkedDocumentId !== null && <p><strong>Linked inventory document:</strong> {documents.find(doc => doc.id === item.linkedDocumentId)?.title ?? `Inventory item #${item.linkedDocumentId} (not currently found)`}</p>
+        {item.linkedDocumentId !== null && <p><strong>Linked inventory document:</strong> {documents.find(doc => doc.id === item.linkedDocumentId)?.title ?? `Inventory item #${item.linkedDocumentId} (not currently found)`}</p>}
         <p><strong>Attribution:</strong> {item.sourceStatus}</p>
         {item.familyResponse && <p><strong>Family response / open questions:</strong> {item.familyResponse}</p>}
         {onAddTimeline && <div className="modal-actions" style={{ justifyContent: "flex-start", flexWrap: "wrap" }}>
