@@ -135,3 +135,21 @@ test("case switcher creates a separate workspace and switches back without mixin
   await openTimeline(page);
   await expect(page.getByText("Screening decision recorded")).toHaveCount(0);
 });
+
+
+test("intake screen records an existing agency reference without presenting it as an official submission", async ({ page }) => {
+  await page.getByRole("button", { name: "Intake & screening records", exact: true }).click();
+  await expect(page.getByText(/does not submit reports, create official DCYF intakes/i)).toBeVisible();
+  await page.getByRole("button", { name: "Record existing intake" }).click();
+  await page.getByLabel("Agency reference / neutral label *").fill("TEST-INTAKE-REFERENCE-01");
+  await page.getByLabel("What source supports this entry? *").fill("Synthetic test letter, page 1");
+  await page.getByLabel("Report received date/time (if documented)").fill("2026-01-05T09:00");
+  await page.getByLabel("Intake entered date/time (if documented)").fill("2026-01-06T10:00");
+  await page.getByLabel("Screening decision date/time (if documented)").fill("2026-01-07T11:00");
+  await page.getByRole("button", { name: "Save reference" }).click();
+  await expect(page.getByText("TEST-INTAKE-REFERENCE-01")).toBeVisible();
+  await expect(page.getByText("2026-01-05T09:00")).toBeVisible();
+  await expect(page.getByText("2026-01-06T10:00")).toBeVisible();
+  await expect(page.getByText("2026-01-07T11:00")).toBeVisible();
+  await expect(page.getByText(/this is not an official agency record/i)).toBeVisible();
+});
