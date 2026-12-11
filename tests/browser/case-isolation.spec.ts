@@ -42,7 +42,7 @@ test("active case hides another case's timeline records and preserves each case 
 
   await page.getByRole("button", { name: "Add entry" }).click();
   await page.getByLabel("Entry title").fill("CASE B PRIVATE MARKER");
-  await page.getByLabel("Source / reference label").fill("Synthetic B source");
+  await page.getByLabel("Source label").fill("Synthetic B source");
   await page.getByRole("button", { name: "Save entry" }).click();
   await expect(page.getByText("CASE B PRIVATE MARKER")).toBeVisible();
 
