@@ -33,6 +33,8 @@ This is an initial plan, not a guarantee that every feature will ship.
 - [x] Initial discrepancy register prototype with linked inventory references and status tracking (local demo storage; further audit-history work remains)
 - [x] Harden local demo storage parsing/writes and surface storage failures in the primary case workspace and record-entry flows (browser-local only; not a substitute for durable persistence)
 - [x] Avoid duplicate timestamp-based numeric IDs within each current local collection
+- [x] Namespace primary workspace collections by case ID; legacy unscoped demo collections migrate only into the original synthetic demo case
+- [ ] Complete case isolation across all workbenches, enforce case membership on every record, and add automated cross-case leakage tests
 - [ ] Reports that preserve source links and uncertainty labels
 
 ## Phase 3 — Washington reference library
