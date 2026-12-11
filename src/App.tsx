@@ -89,6 +89,28 @@ function createRecordId<T extends { id: number }>(records: T[]): number {
   return candidate;
 }
 
+function caseStorageKey(key: string, caseId: string): string {
+  return `${key}:case:${encodeURIComponent(caseId)}`;
+}
+
+function readCaseStoredArray<T>(key: string, caseId: string, fallback: T[]): T[] {
+  try {
+    const scoped = localStorage.getItem(caseStorageKey(key, caseId));
+    if (scoped !== null) return readStoredArray<T>(scoped, fallback);
+    // One-time compatibility path: existing single-case demo data is associated
+    // with the initial demo workspace and copied into its namespaced key on load.
+    const legacy = localStorage.getItem(key);
+    if (legacy !== null) {
+      const parsed = readStoredArray<T>(legacy, fallback);
+      safeSetItem(caseStorageKey(key, caseId), JSON.stringify(parsed));
+      return parsed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 function statusClass(status: string) {
   return status.toLowerCase().replace(/ /g, "-");
 }
@@ -100,24 +122,22 @@ function App() {
   });
   const [timeline, setTimeline] = useState<TimelineItem[]>(() => {
     try {
-      const saved = localStorage.getItem("famside-demo-timeline");
-      return readStoredArray<TimelineItem>(saved, initialTimeline);
+      return readCaseStoredArray<TimelineItem>("famside-demo-timeline", initialCase.caseId, initialTimeline);
     } catch { return initialTimeline; }
   });
   const [documents, setDocuments] = useState<DocumentItem[]>(() => {
     try {
-      const saved = localStorage.getItem("famside-demo-documents");
-      return readStoredArray<DocumentItem>(saved, initialDocuments);
+      return readCaseStoredArray<DocumentItem>("famside-demo-documents", initialCase.caseId, initialDocuments);
     } catch { return initialDocuments; }
   });
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-discrepancies"); return saved && Array.isArray(JSON.parse(saved)) ? JSON.parse(saved) as DiscrepancyItem[] : [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]; } catch { return []; }
+    return readCaseStoredArray<DiscrepancyItem>("famside-demo-discrepancies", initialCase.caseId, [{ id: 1, title: "Does the available record establish that notice was sent?", summary: "Fictional example: a calendar entry and a family note do not answer whether notice was created, sent, delivered, or received.", question: "Which records, if any, document creation and service of notice?", status: "Needs records", supportingDocumentId: 2, conflictingDocumentId: 3, notes: "Record what each source actually says. Do not infer a conclusion from a missing record.", resolution: "", createdAt: "2026-12-09" }]);
   });
   const [participants, setParticipants] = useState<CaseParticipant[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-participants"); return readStoredArray<CaseParticipant>(saved, initialParticipants); } catch { return initialParticipants; }
+    return readCaseStoredArray<CaseParticipant>("famside-demo-participants", initialCase.caseId, initialParticipants);
   });
   const [relationships, setRelationships] = useState<PersonRelationship[]>(() => {
-    try { const saved = localStorage.getItem("famside-demo-relationships"); return readStoredArray<PersonRelationship>(saved, initialRelationships); } catch { return initialRelationships; }
+    return readCaseStoredArray<PersonRelationship>("famside-demo-relationships", initialCase.caseId, initialRelationships);
   });
   const [query, setQuery] = useState("");
   const [showAddEvent, setShowAddEvent] = useState(false);
@@ -146,7 +166,7 @@ function App() {
   function addTimeline(item: Omit<TimelineItem, "id">) {
     const next = [{ ...item, id: createRecordId(timeline) }, ...timeline];
     setTimeline(next);
-    const saved = safeSetItem("famside-demo-timeline", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-timeline", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddEvent(false);
     setNotice(saved ? "Timeline entry added to this browser's local demo storage." : "Timeline entry added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -155,7 +175,7 @@ function App() {
   function addDocument(item: Omit<DocumentItem, "id">) {
     const next = [{ ...item, id: createRecordId(documents) }, ...documents];
     setDocuments(next);
-    const saved = safeSetItem("famside-demo-documents", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-documents", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddDocument(false);
     setNotice(saved ? "Document inventory item added to this browser's local demo storage." : "Document item added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -164,7 +184,7 @@ function App() {
   function addParticipant(item: Omit<CaseParticipant, "id">) {
     const next = [{ ...item, id: createRecordId(participants) }, ...participants];
     setParticipants(next);
-    const saved = safeSetItem("famside-demo-participants", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-participants", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddParticipant(false);
     setNotice(saved ? "Case participant added to this browser’s local demo storage." : "Participant added for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -173,7 +193,7 @@ function App() {
   function addRelationship(item: Omit<PersonRelationship, "id">) {
     const next = [{ ...item, id: createRecordId(relationships) }, ...relationships];
     setRelationships(next);
-    const saved = safeSetItem("famside-demo-relationships", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-relationships", caseWorkspace.caseId), JSON.stringify(next));
     setShowAddRelationship(false);
     setNotice(saved ? "Relationship saved to this browser’s local demo storage." : "Relationship saved for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
@@ -182,7 +202,7 @@ function App() {
   function addDiscrepancy(item: Omit<DiscrepancyItem, "id" | "createdAt">) {
     const next = [{ ...item, id: createRecordId(discrepancies), createdAt: new Date().toISOString().slice(0, 10) }, ...discrepancies];
     setDiscrepancies(next);
-    const saved = safeSetItem("famside-demo-discrepancies", JSON.stringify(next));
+    const saved = safeSetItem(caseStorageKey("famside-demo-discrepancies", caseWorkspace.caseId), JSON.stringify(next));
     setNotice(saved ? "Discrepancy item saved to this browser’s local demo storage." : "Discrepancy saved for this session only; browser storage failed, so it may not persist.");
     window.setTimeout(() => setNotice(""), 3500);
   }
