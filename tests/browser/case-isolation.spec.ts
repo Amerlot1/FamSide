@@ -109,3 +109,29 @@ test("malformed case-scoped storage falls back safely without exposing demo time
   await expect(page.getByText("CASE A PRIVATE MARKER")).toHaveCount(0);
   await expect(page.getByText("0 entries", { exact: true })).toBeVisible();
 });
+
+
+test("case switcher creates a separate workspace and switches back without mixing timeline fixtures", async ({ page }) => {
+  const answers = ["Synthetic Case C", "Washington", "Example County"];
+  page.on("dialog", async (dialog) => {
+    await dialog.accept(answers.shift() ?? "");
+  });
+
+  await page.getByRole("button", { name: "Create new family case" }).click();
+  await expect(page.getByRole("combobox", { name: "Switch family case" })).toHaveValue(/FAMSIDE-CASE-/);
+  await expect(page.getByText("Screening decision recorded")).toHaveCount(0);
+
+  const selector = page.getByRole("combobox", { name: "Switch family case" });
+  await expect(selector.locator("option")).toHaveText([
+    "Synthetic Case B",
+    "Synthetic Case C"
+  ]);
+
+  await selector.selectOption({ label: "Synthetic Case B" });
+  await openTimeline(page);
+  await expect(page.getByText("Screening decision recorded")).toHaveCount(0);
+
+  await selector.selectOption({ label: "Synthetic Case C" });
+  await openTimeline(page);
+  await expect(page.getByText("Screening decision recorded")).toHaveCount(0);
+});
