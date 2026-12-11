@@ -111,13 +111,15 @@ function readCaseStoredArray<T>(key: string, caseId: string, fallback: T[]): T[]
   try {
     const scoped = localStorage.getItem(caseStorageKey(key, caseId));
     if (scoped !== null) return readStoredArray<T>(scoped, fallback);
-    // One-time compatibility path: existing single-case demo data is associated
-    // with the initial demo workspace and copied into its namespaced key on load.
-    const legacy = localStorage.getItem(key);
-    if (legacy !== null) {
-      const parsed = readStoredArray<T>(legacy, fallback);
-      safeSetItem(caseStorageKey(key, caseId), JSON.stringify(parsed));
-      return parsed;
+    // Migrate legacy unscoped data only into the original synthetic demo case.
+    // Never copy an unscoped collection into another case; that would leak data.
+    if (caseId === initialCase.caseId) {
+      const legacy = localStorage.getItem(key);
+      if (legacy !== null) {
+        const parsed = readStoredArray<T>(legacy, fallback);
+        safeSetItem(caseStorageKey(key, caseId), JSON.stringify(parsed));
+        return parsed;
+      }
     }
   } catch {
     return fallback;
