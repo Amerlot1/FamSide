@@ -25,7 +25,9 @@ function newId() {
   return `FAM-INT-${Date.now().toString(36).toUpperCase()}`;
 }
 
-export default function IntakeScreeningRecords({ caseId, documents = [] }: { caseId: string; documents?: Array<{ id: number; title: string; type: string; date: string }> }) {
+type TimelineDraft = { date: string; title: string; detail: string; category: string; status: "Source states" | "Family-reported" | "Disputed" | "Unknown"; source: string; sourceDocumentId?: number | null };
+
+export default function IntakeScreeningRecords({ caseId, documents = [], onAddTimeline }: { caseId: string; documents?: Array<{ id: number; title: string; type: string; date: string }>; onAddTimeline?: (item: TimelineDraft) => void }) {
   const [records, setRecords] = useState<IntakeRecord[]>(() =>
     readCaseStoredArray<IntakeRecord>(STORAGE_KEY, caseId, [])
   );
@@ -114,7 +116,30 @@ export default function IntakeScreeningRecords({ caseId, documents = [] }: { cas
         {item.linkedDocumentId !== null && <p><strong>Linked inventory document:</strong> {documents.find(doc => doc.id === item.linkedDocumentId)?.title ?? `Inventory item #${item.linkedDocumentId} (not currently found)`}</p>
         <p><strong>Attribution:</strong> {item.sourceStatus}</p>
         {item.familyResponse && <p><strong>Family response / open questions:</strong> {item.familyResponse}</p>}
-        <small>FamSide entry created {new Date(item.createdAt).toLocaleString()}; this is not an official agency record.</small>
+        {onAddTimeline && <div className="modal-actions" style={{ justifyContent: "flex-start", flexWrap: "wrap" }}>
+          {([
+            ["receivedAt", "Add received date to timeline", "Report received date recorded"],
+            ["enteredAt", "Add entered date to timeline", "Intake entered date recorded"],
+            ["decisionAt", "Add decision date to timeline", "Screening decision date recorded"],
+          ] as const).map(([field, label, title]) => {
+            const value = item[field];
+            return <button key={field} type="button" className="secondary-button" disabled={!value} onClick={() => {
+              if (!value || !onAddTimeline) return;
+              const sourceStatus = item.sourceStatus === "Agency record states" ? "Source states" : item.sourceStatus;
+              const linkedDocument = item.linkedDocumentId === null ? undefined : documents.find(doc => doc.id === item.linkedDocumentId);
+              onAddTimeline({
+                date: value.slice(0, 10),
+                title: `${title}: ${item.agencyReference}`,
+                detail: `This date is recorded in a family-maintained intake reference. Source/basis: ${item.sourceBasis}. Original record availability: ${item.recordAvailability}. Screening status recorded in the reference: ${item.screeningStatus}. This timeline entry preserves the selected attribution and does not independently verify the date or underlying event.${item.statedOutcome ? ` Source's stated outcome: ${item.statedOutcome}` : ""}${item.familyResponse ? ` Family response/open questions: ${item.familyResponse}` : ""}`,
+                category: "Intake / screening",
+                status: sourceStatus,
+                source: `Intake reference ${item.id} · ${item.agencyReference}`,
+                ...(linkedDocument ? { sourceDocumentId: linkedDocument.id } : {}),
+              });
+            }}>{label}</button>;
+          })}
+        </div>}
+        <small>FamSide entry created {new Date(item.createdAt).toLocaleString()}; this is not an official agency record. Timeline dates are added only when you choose a button above.</small>
       </article>)}</div>}
   </section>;
 }
