@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { caseStorageKey, getStoredCaseId, readCaseStoredArray, readStoredArray, safeSetItem } from "./caseStorage.js";
 import LegalReferenceLibrary from "./LegalReferenceLibrary";
 import ComplianceRuleWorkbench from "./ComplianceRuleWorkbench";
 import FamilyEvidenceView from "./FamilyEvidenceView";
@@ -68,67 +69,10 @@ const nav: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Compliance rules", icon: ShieldCheck, group: "RECORDS & OVERSIGHT" },
 ];
 
-function readStoredArray<T>(raw: string | null, fallback: T[]): T[] {
-  if (!raw) return fallback;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed as T[] : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function safeSetItem(key: string, value: string): boolean {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function createRecordId<T extends { id: number }>(records: T[]): number {
   let candidate = Date.now();
   while (records.some((record) => record.id === candidate)) candidate += 1;
   return candidate;
-}
-
-function caseStorageKey(key: string, caseId: string): string {
-  return `${key}:case:${encodeURIComponent(caseId)}`;
-}
-
-function getStoredCaseId(): string {
-  try {
-    const raw = localStorage.getItem("famside-demo-case");
-    if (!raw) return initialCase.caseId;
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && "caseId" in parsed && typeof parsed.caseId === "string" && parsed.caseId.trim()) {
-      return parsed.caseId;
-    }
-  } catch {
-    // Fall back to the synthetic demo case if the workspace record is malformed.
-  }
-  return initialCase.caseId;
-}
-
-function readCaseStoredArray<T>(key: string, caseId: string, fallback: T[]): T[] {
-  try {
-    const scoped = localStorage.getItem(caseStorageKey(key, caseId));
-    if (scoped !== null) return readStoredArray<T>(scoped, fallback);
-    // Migrate legacy unscoped data only into the original synthetic demo case.
-    // Never copy an unscoped collection into another case; that would leak data.
-    if (caseId === initialCase.caseId) {
-      const legacy = localStorage.getItem(key);
-      if (legacy !== null) {
-        const parsed = readStoredArray<T>(legacy, fallback);
-        safeSetItem(caseStorageKey(key, caseId), JSON.stringify(parsed));
-        return parsed;
-      }
-    }
-  } catch {
-    return fallback;
-  }
-  return fallback;
 }
 
 function statusClass(status: string) {
